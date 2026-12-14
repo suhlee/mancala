@@ -153,9 +153,8 @@ body{
   .tbtn[aria-pressed="true"]#btnHint{background:linear-gradient(180deg,#7a5423,#654318); color:#ffe9c4; border-color:#8a6029}
 }
 
-/* ↺ 처음부터 — the one control that throws the board away, so it wears the
-   board's own amber instead of the quiet glass, and when it needs a second
-   tap it says so on its face. */
+/* ↺ 다시하기 — the one control that throws the board away, so it wears the
+   board's own amber instead of the quiet glass (원격 대전에서만 두 번 눌러 확인). */
 #btnRestart{
   border-color:#dfae63;
   background:linear-gradient(180deg,#fff3d9,#f6ddb2);
@@ -650,6 +649,28 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
 
 /* ---------------- footer ---------------- */
 .footer{display:flex; align-items:center; gap:8px; justify-content:center; flex:0 0 auto; padding-top:2px}
+/* ↩ 되돌리기 — sits beside the mode chip, because it works on the board in
+   front of you: a quiet glass chip, dimmed to nothing to undo. */
+.undochip{
+  -webkit-appearance:none; appearance:none;
+  display:inline-flex; align-items:center; gap:5px;
+  height:34px; padding:0 13px; border-radius:999px;
+  border:1px solid var(--rule);
+  background:var(--plate); color:var(--ink);
+  font-family:Pretendard,sans-serif; font-size:12.5px; font-weight:700; letter-spacing:.01em;
+  backdrop-filter:blur(8px);
+  box-shadow:0 6px 16px -12px rgba(70,40,10,.7);
+  transition:transform .12s, opacity .2s, border-color .2s;
+}
+.undochip[hidden]{display:none}
+.undochip .ico{font-size:14px; line-height:1; display:inline-block; transition:transform .35s cubic-bezier(.2,1.2,.4,1)}
+.undochip:not(:disabled){border-color:#c9a978; color:#6a4413}
+.undochip:not(:disabled):active{transform:scale(.96)}
+.undochip:not(:disabled):active .ico{transform:translateX(-2px) rotate(-30deg)}
+.undochip:disabled{opacity:.4; cursor:default; box-shadow:none}
+@media (prefers-color-scheme: dark){
+  .undochip:not(:disabled){border-color:#96702f; color:#ffe9c4}
+}
 .modechip{
   -webkit-appearance:none; appearance:none;
   display:inline-flex; align-items:center; gap:6px;
@@ -791,6 +812,7 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
   transition:transform .12s;
 }
 .btn:active{transform:scale(.985)}
+.btn[hidden]{display:none}
 .btn.ghost{
   background:transparent; color:inherit; box-shadow:none;
   border:1px solid rgba(120,85,45,.25); font-family:Pretendard,sans-serif; font-weight:700; font-size:14px;
@@ -923,8 +945,8 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
       <span class="brand-name">만칼라</span>
     </div>
     <div class="bar-tools">
-      <button class="tbtn" id="btnRestart" type="button" title="처음부터 다시" aria-label="처음부터 다시">
-        <span class="ico" aria-hidden="true">↺</span><span class="lbl">처음부터</span>
+      <button class="tbtn" id="btnRestart" type="button" title="다시하기" aria-label="다시하기">
+        <span class="ico" aria-hidden="true">↺</span><span class="lbl">다시하기</span>
       </button>
       <button class="tbtn" id="btnHint" type="button" aria-pressed="true" title="도움말 반짝임">✨<span class="lbl">도움말</span></button>
       <button class="tbtn" id="btnSound" type="button" data-round aria-pressed="true" title="소리 켜기/끄기" aria-label="소리">🔊</button>
@@ -973,6 +995,9 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
   </main>
 
   <div class="footer">
+    <button class="undochip" id="btnUndo" type="button" title="한 턴 되돌리기" aria-label="한 턴 되돌리기" disabled>
+      <span class="ico" aria-hidden="true">↩</span><span class="lbl">되돌리기</span>
+    </button>
     <button class="modechip" id="btnMode" type="button">
       <span id="modeLabel">2인 · 마주보기</span><span class="chev" aria-hidden="true">▾</span>
     </button>
@@ -1078,6 +1103,7 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
     <p id="resSub">주머니에 씨앗을 더 많이 모았어요.</p>
     <div class="btnrow">
       <button class="btn" id="btnAgain" type="button">한 번 더</button>
+      <button class="btn ghost" id="btnResultUndo" type="button" hidden>↩ 마지막 수 되돌리기</button>
       <button class="btn ghost" id="btnResultClose" type="button">판 보기</button>
     </div>
   </div>
@@ -1399,7 +1425,8 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     modeLabel: $('#modeLabel'),
     toast: $('#toast'),
     pebble: $('#pebble'),
-    pebbleShade: $('#pebbleShade')
+    pebbleShade: $('#pebbleShade'),
+    undo: $('#btnUndo')
   };
 
   /* ---------------------------------------------------------- storage */
@@ -1436,6 +1463,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       const total = pits.reduce(function (a, b) { return a + b; }, 0) + stores[0] + stores[1];
       if (total !== Kalah.PIT_COUNT * Kalah.SEEDS_PER_PIT) return null;   // not a real board
       savedGems = readGems(d.gems);
+      savedHist = readHistory(d.hist, d.histTop);
       return {
         pits: pits,
         stores: stores,
@@ -1450,10 +1478,133 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   function saveGame() {
     try {
       localStorage.setItem(KEY_GAME, JSON.stringify({
-        v: 1, pits: S.pits, stores: S.stores, turn: S.turn,
-        over: S.over, winner: S.winner, plies: S.plies, gems: gems
+        v: 2, pits: S.pits, stores: S.stores, turn: S.turn,
+        over: S.over, winner: S.winner, plies: S.plies, gems: gems,
+        hist: hist, histTop: histAtTop
       }));
     } catch (e) {}
+  }
+
+  /* ---------------------------------------------------------- 되돌리기 */
+  /* 되돌리기 takes back one turn, not one stone. A turn is everything one
+     player does before the other one gets the board, so a bonus turn comes
+     back with it, and in 1인 대전 it is my tap plus the AI's answer — one tap
+     puts me back at the pit I chose from. The history therefore holds only
+     the positions where a person was to move: the AI's turn starts are never
+     on it, nor is a finished board (the place you would come back to is one
+     step below it). `histAtTop` says whether the live board is itself the
+     newest of those positions; when a bonus or an AI answer has moved past
+     it, the newest position is still the one to come back to. */
+  const HIST_MAX = 30;          // far more turns than one game needs, small enough to save
+  let hist = [];                // snapshots, oldest first
+  let histAtTop = true;         // the live board is the newest snapshot
+  let savedHist = null;         // history that came back with a saved game
+
+  function snapshot() {
+    return {
+      pits: S.pits.slice(),
+      stores: [S.stores[0], S.stores[1]],
+      turn: S.turn, over: !!S.over, winner: S.winner, plies: S.plies | 0,
+      gems: {
+        pits: gems.pits.map(function (row) { return row.slice(); }),
+        stores: [gems.stores[0].slice(), gems.stores[1].slice()]
+      }
+    };
+  }
+
+  function restoreSnapshot(d) {
+    S = { pits: d.pits.slice(), stores: [d.stores[0], d.stores[1]],
+          turn: d.turn ? 1 : 0, over: !!d.over, winner: d.winner, plies: d.plies | 0 };
+    gems.pits = d.gems.pits.map(function (row) { return row.slice(); });
+    gems.stores = [d.gems.stores[0].slice(), d.gems.stores[1].slice()];
+  }
+
+  function sameBoard(a, b) {
+    if (!a || !b) return false;
+    if (a.stores[0] !== b.stores[0] || a.stores[1] !== b.stores[1]) return false;
+    if (a.turn !== b.turn || !!a.over !== !!b.over) return false;
+    for (let i = 0; i < Kalah.PIT_COUNT; i++) if (a.pits[i] !== b.pits[i]) return false;
+    return true;
+  }
+
+  /** 저장해 둔 기록은 판이 성립할 때만(모양·알 수가 맞을 때만) 쓴다. */
+  function readHistory(raw, top) {
+    try {
+      if (!Array.isArray(raw) || !raw.length) return null;
+      const list = [];
+      for (let k = 0; k < raw.length; k++) {
+        const e = raw[k];
+        if (!e || !Array.isArray(e.pits) || e.pits.length !== Kalah.PIT_COUNT) return null;
+        if (!Array.isArray(e.stores) || e.stores.length !== 2) return null;
+        const pits = e.pits.map(function (n) { return Math.max(0, n | 0); });
+        const stores = [Math.max(0, e.stores[0] | 0), Math.max(0, e.stores[1] | 0)];
+        const total = pits.reduce(function (a, b) { return a + b; }, 0) + stores[0] + stores[1];
+        if (total !== Kalah.PIT_COUNT * Kalah.SEEDS_PER_PIT) return null;
+        const g = readGems(e.gems) || { pits: [], stores: [[], []] };
+        list.push({
+          pits: pits, stores: stores, turn: e.turn ? 1 : 0, over: !!e.over,
+          winner: (e.winner === 0 || e.winner === 1) ? e.winner : (e.winner === 'tie' ? 'tie' : null),
+          plies: e.plies | 0, gems: g
+        });
+      }
+      while (list.length > HIST_MAX) list.shift();
+      return { list: list, top: !!top };
+    } catch (err) { return null; }
+  }
+
+  /** a place where a person picks up the board goes on the history */
+  function pushHistory() {
+    if (isRemote()) return;
+    hist.push(snapshot());
+    if (hist.length > HIST_MAX) hist.splice(0, hist.length - HIST_MAX);
+    histAtTop = true;
+    updateUndo();
+  }
+
+  /** every fresh deal starts its own history */
+  function resetHistory() {
+    hist = [snapshot()];
+    histAtTop = true;
+    updateUndo();
+  }
+
+  function canUndo() {
+    if (isRemote() || busy || !S) return false;
+    return histAtTop ? hist.length >= 2 : hist.length >= 1;
+  }
+
+  function updateUndo() {
+    const btn = el.undo;
+    const back = $('#btnResultUndo');
+    const can = canUndo();
+    if (btn) {
+      btn.hidden = isRemote();
+      btn.disabled = !can;
+      btn.setAttribute('aria-disabled', String(!can));
+      btn.title = can ? '한 턴 되돌리기' : '되돌릴 수가 없어요';
+    }
+    if (back) back.hidden = !can;
+  }
+
+  function undoMove() {
+    if (isRemote() || busy || !S) return;
+    // live board is a place to move from: drop it and come back to the one
+    // before. Otherwise (a bonus, an AI answer, a finished board) come back
+    // to the newest place itself.
+    const idx = histAtTop ? hist.length - 2 : hist.length - 1;
+    if (idx < 0) return;
+    const to = hist[idx];
+    const before = S.over;
+    stopMotion();
+    hist.length = idx + 1;
+    restoreSnapshot(to);
+    histAtTop = true;
+    saveGame();
+    renderAll();
+    updateUndo();
+    if (opts.mode === 'ai' && !before) toast('내 차례로 되돌렸어요 ↩ 다시 골라요');
+    else if (before) toast('마지막 수를 되돌렸어요 ↩');
+    else toast('한 턴 되돌렸어요 ↩');
   }
 
   /* 저장해 둔 구슬 색은 모양이 맞을 때만 쓴다. 개수는 판과 맞춰 다시 세우므로,
@@ -1800,6 +1951,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     }
     if (S.over && !isRemote()) label = '판이 끝났어요 · 새 게임';
     el.modeLabel.textContent = label;
+    updateUndo();
   }
 
   function renderAll() {
@@ -2120,11 +2272,13 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     return g;
   }
 
-  async function playMove(move, opts) {
+  async function playMove(move, moveOpts) {
     if (busy) return;
-    const o = opts || {};
+    const o = moveOpts || {};
     busy = true;
+    updateUndo();                       // a stone in the air is not a moment to undo
     const gen = moveGen;
+    const mover = S.turn;               // whose turn this move belongs to
     // a ↺ reset bumps moveGen, and every wait below checks it: a sowing that
     // was in flight when the board was thrown away never paints or lands on
     // the fresh board, and never touches `busy` on its way out.
@@ -2263,7 +2417,6 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
     renderPlates();
     renderChip();
-    if (!isRemote()) saveGame();
 
     if (plan.bonus) {
       toast('✨ 한 번 더! 보너스 차례');
@@ -2276,6 +2429,17 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     if (stale()) return;
 
     busy = false;
+
+    if (!isRemote()) {
+      // A turn that ends hands the board to the next player: that spot is what
+      // 되돌리기 comes back to, so it goes on the history. A bonus keeps the same
+      // player at the board and the AI's own turn is no place a person moves
+      // from, so neither is written down — the newest place simply stays put.
+      const nextIsPerson = S.turn !== mover && !(opts.mode === 'ai' && S.turn !== 0);
+      if (nextIsPerson && !S.over) pushHistory();
+      else { histAtTop = false; updateUndo(); }
+      saveGame();
+    }
 
     if (S.over) {
       await sleep(TEMPO.endBeat);
@@ -2338,24 +2502,26 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   function newGame(silent) {
     stopMotion();
     setRestartArmed(false);
-    if (isRemote()) { remoteNew(silent); return; }
+    if (isRemote()) { remoteNew(silent); updateUndo(); return; }
     S = Kalah.create();
     resetGems(S);
+    resetHistory();
     saveGame();
     renderAll();
     if (!silent) toast('새 판을 시작해요 🪵');
     scheduleAI();
   }
 
-  /* ------------------------------------------------ the ↺ 처음부터 button */
-  /* A fresh board is thrown away on the first tap, because there is nothing
-     to lose yet. Once a stone has been sown — or once another person is
-     sitting at the board — the same tap only arms the button, and the second
-     one deals. The arming falls away after a moment on its own. */
+  /* ------------------------------------------------ the ↺ 다시하기 button */
+  /* One tap deals a new board, always — the old board was not worth a second
+     tap, and asking for one made "다시하기" feel like a trap. The only place
+     that still asks is 원격 대전, where the tap folds up the other player's
+     board too: there the button arms on the first tap and deals on the second
+     (the arming falls away after a moment on its own). */
   let restartArmed = false;
   let armTimer = 0;
 
-  const RESTART_IDLE = '처음부터';
+  const RESTART_IDLE = '다시하기';
   const RESTART_ARMED = '한 번 더!';
 
   function setRestartArmed(on) {
@@ -2364,8 +2530,9 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     btn.classList.toggle('is-armed', restartArmed);
     btn.querySelector('.lbl').textContent = restartArmed ? RESTART_ARMED : RESTART_IDLE;
     btn.setAttribute('aria-label', restartArmed
-      ? (isRemote() ? '한 번 더 누르면 둘 다 새 판' : '한 번 더 누르면 처음부터')
-      : '처음부터 다시');
+      ? '한 번 더 누르면 둘 다 새 판'
+      : '다시하기 — 새 판');
+    btn.title = restartArmed ? '한 번 더 누르면 둘 다 새 판' : '다시하기 — 새 판';
     if (restartArmed) {
       clearTimeout(armTimer);
       armTimer = setTimeout(function () { setRestartArmed(false); }, 3200);
@@ -2377,12 +2544,14 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
   function askRestart() {
     if (!S) return;
-    const untouched = !S.over && S.plies === 0;
-    if (restartArmed) { setRestartArmed(false); newGame(false); return; }
-    if (untouched && !isRemote()) { newGame(false); return; }
-    setRestartArmed(true);
-    toast(isRemote() ? '한 번 더 누르면 상대와 함께 새 판을 시작해요'
-                     : '한 번 더 누르면 처음부터 시작해요');
+    if (isRemote()) {
+      // together on a shared board: the other person's game goes with it
+      if (restartArmed) { setRestartArmed(false); newGame(false); return; }
+      setRestartArmed(true);
+      toast('한 번 더 누르면 상대와 함께 새 판을 시작해요');
+      return;
+    }
+    newGame(false);
   }
 
   function showResult() {
@@ -2420,6 +2589,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
     $('#overlay').classList.add('show');
     playSound('win');
+    updateUndo();                       // a finished board can still take one back
   }
 
   /* ---------------------------------------------------------- sheets */
@@ -2549,6 +2719,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
     $('#btnHint').addEventListener('click', toggleHint);
     $('#btnRestart').addEventListener('click', askRestart);
+    $('#btnUndo').addEventListener('click', undoMove);
     $('#btnSound').addEventListener('click', toggleAllSound);
     $('#btnMenu').addEventListener('click', function () { syncSettingsUI(); setSheet($('#sheetSettings')); });
     $('#btnMode').addEventListener('click', function () { syncSettingsUI(); setSheet($('#sheetSettings')); });
@@ -2603,9 +2774,14 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       $('#overlay').classList.remove('show');
       renderChip();
     });
+    $('#btnResultUndo').addEventListener('click', function () {
+      $('#overlay').classList.remove('show');
+      undoMove();
+    });
 
     el.board.addEventListener('keydown', function (ev) {
       if (ev.key === 'r' || ev.key === 'R') askRestart();
+      if (ev.key === 'z' || ev.key === 'Z') undoMove();
     });
 
     window.addEventListener('resize', function () {
@@ -2626,6 +2802,17 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     S = saved || Kalah.create();
     if (saved && savedGems) { gems.pits = savedGems.pits; gems.stores = savedGems.stores; }
     savedGems = null;
+    syncGems(S);                        // a saved board may carry counts only
+    // 되돌리기 history came with the board; if it does not fit the board it is
+    // dropped and the board itself becomes the one place to come back to
+    if (saved && savedHist && savedHist.list.length) {
+      hist = savedHist.list;
+      histAtTop = savedHist.top;
+      const last = hist[hist.length - 1];
+      if (histAtTop ? !sameBoard(last, S) : last.plies > S.plies) hist = [];
+    }
+    savedHist = null;
+    if (!hist.length) { hist = [snapshot()]; histAtTop = true; }
     renderAll();
     if (!saved) saveGame();
 

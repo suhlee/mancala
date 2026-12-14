@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Headless checks for the ↺ 처음부터 (start over) button.
+"""Headless checks for the ↺ 다시하기 (start over) button.
 
     python3 tests/test_reset.py
 
@@ -9,9 +9,8 @@ saved game from an earlier check cannot leak into the next one.
 
 What it covers:
   * the button is in the top bar and reachable on a narrow phone
-  * an untouched board is dealt again on the first tap
-  * a board that has been played on needs a second tap, and the arming falls
-    away by itself
+  * one tap deals a new board — an untouched board and a played board alike,
+    with no "한 번 더!" second step in local play
   * a reset in the middle of a sowing (stones in the air) leaves no timer, no
     flying stone, no locked pits, and the old sowing never paints over the
     fresh board
@@ -130,10 +129,10 @@ def new_page(browser, url, opts=None, viewport=None):
 def main():
     httpd, url = serve()
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
 
         # ---------------------------------------------------- the button itself
-        print("# 처음부터 button")
+        print("# 다시하기 button")
         ctx, page = new_page(browser, url)
         b = board(page)
         eq(b["pits"], FRESH, "a fresh page deals four seeds to every pit")
@@ -142,7 +141,7 @@ def main():
         ok(page.locator("#btnRestart").is_visible(), "it is visible without opening settings")
         box = page.locator("#btnRestart").bounding_box()
         ok(box is not None and box["width"] >= 60, "it carries a word next to the arrow, not an icon alone")
-        ok(page.locator("#btnRestart .lbl").inner_text().strip() == "처음부터", "its label says 처음부터")
+        ok(page.locator("#btnRestart .lbl").inner_text().strip() == "다시하기", "its label says 다시하기")
         eq(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), True,
            "the header still fits the phone width (no sideways slide)")
         rt_box = page.locator("#btnRestart").bounding_box()
@@ -172,28 +171,25 @@ def main():
         page.wait_for_timeout(3600)          # 한 수(집기 380 + 4×560 + 마무리 200)가 다 끝날 때까지
         b = board(page)
         ok(b["pits"] != FRESH, "a tap sows (the board is no longer the opening position)")
-        played = b["pits"]
 
         page.locator("#btnRestart").click()
-        page.wait_for_timeout(220)
+        page.wait_for_timeout(300)
         b = board(page)
-        eq(b["pits"], played, "the first tap only arms it — the board is untouched")
-        eq(b["armed"], True, "the button shows it is armed")
-        ok("한 번 더" in b["toast"], "the toast explains that one more tap starts over")
+        eq(b["pits"], FRESH, "one tap throws a played board away too — no second tap")
+        eq(b["stores"], [0, 0], "both stores are empty again")
+        eq(b["armed"], False, "the button never asks twice")
+        ok("새 판" in b["toast"], "the toast says a new board was dealt")
 
-        page.wait_for_timeout(3400)
-        b = board(page)
-        eq(b["armed"], False, "the arming falls away on its own after a moment")
-        eq(b["pits"], played, "and the board is still the one being played")
-
+        # double-tap safety: a quick second tap must not be read as an arming
+        page.locator('.pit[data-i="1"]').click()
+        page.wait_for_timeout(3600)
         page.locator("#btnRestart").click()
         page.wait_for_timeout(120)
         page.locator("#btnRestart").click()
         page.wait_for_timeout(300)
         b = board(page)
-        eq(b["pits"], FRESH, "the second tap deals a fresh board")
-        eq(b["stores"], [0, 0], "both stores are empty again")
-        eq(b["armed"], False, "and the button is back to its quiet state")
+        eq(b["pits"], FRESH, "a second quick tap just deals a fresh board again")
+        eq(b["armed"], False, "and leaves the button quiet")
 
         # ---------------------------------------------------- reset mid-flight
         # The bottom row is the human's seat in AI mode, so a tap always starts
@@ -218,9 +214,6 @@ def main():
         b = board(ai)
         ok(b["pebbleOn"], "a stone is in flight at the moment of the reset")
         ai.locator("#btnRestart").click()
-        ai.wait_for_timeout(80)
-        ok(board(ai)["armed"], "on a played board the first tap only arms it")
-        ai.locator("#btnRestart").click()
         ai.wait_for_timeout(2600)            # long enough for the old sowing to have ended
         b = board(ai)
         eq(b["pits"], FRESH, "the fresh board is untouched — the old sowing never painted over it")
@@ -244,8 +237,6 @@ def main():
         print("# reset while 피클 AI is answering")
         ai.locator('.pit[data-i="1"]').click()
         wait_plate(ai, "top")                # the AI's turn has come
-        ai.locator("#btnRestart").click()
-        ai.wait_for_timeout(80)
         ai.locator("#btnRestart").click()
         ai.wait_for_timeout(6000)            # every chance for a pending answer to land
         b = board(ai)
