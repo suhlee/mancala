@@ -459,20 +459,20 @@ html[data-mode="face"] .row-top .mark{transform:rotate(180deg)}
   80%{opacity:.95; transform:scale(1) rotate(12deg)}
   88%{opacity:.25; transform:scale(.7) rotate(18deg)}
 }
-.seed.drop-in{animation:seeddrop .3s cubic-bezier(.2,1.5,.45,1) both}
+.seed.drop-in{animation:seeddrop .38s cubic-bezier(.2,1.5,.45,1) both}
 @keyframes seeddrop{
   0%{transform:translateY(-130%) scale(.4); opacity:0}
   55%{transform:translateY(10%) scale(1.18); opacity:1}
   100%{transform:translateY(0) scale(1)}
 }
 /* a stone landing: the bowl jolts and the pile shifts */
-.pit.land .hole{animation:landPulse .34s cubic-bezier(.3,1.4,.5,1)}
+.pit.land .hole{animation:landPulse .42s cubic-bezier(.3,1.4,.5,1)}
 @keyframes landPulse{
   0%{transform:scale(1.02)}
   45%{transform:scale(.975)}
   100%{transform:scale(1)}
 }
-.pit.land .seeds{animation:pileJiggle .34s ease-out}
+.pit.land .seeds{animation:pileJiggle .42s ease-out}
 @keyframes pileJiggle{
   0%{transform:translateY(4%) scale(.96)}
   55%{transform:translateY(5.5%) scale(1.03)}
@@ -516,7 +516,7 @@ html[data-mode="face"] .row-top .mark{transform:rotate(180deg)}
 .pit.hint-bonus.hint-capture .mark{opacity:0}
 
 /* capture flash */
-.pit.capture-flash .hole{animation:capFlash .55s ease-out}
+.pit.capture-flash .hole{animation:capFlash .9s ease-out}
 @keyframes capFlash{
   0%{box-shadow:inset 0 11px 15px -5px rgba(14,6,0,.7), 0 0 0 3px rgba(150,245,225,.95), 0 0 26px 8px var(--teal-glow)}
   100%{box-shadow:inset 0 11px 15px -5px rgba(14,6,0,.7), 0 0 0 0 rgba(150,245,225,0), 0 0 0 0 rgba(150,245,225,0)}
@@ -1331,6 +1331,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   let holeW = 30;               // measured inner width of a pit, for gem sizing
   let pebAnim = null;           // the running flight of the gem
   let shadeAnim = null;         // and the shadow it drags
+  const landTimers = [];        // one per pit, so a quick second stone restarts cleanly
   const remote = { seat: null, seq: -1, room: null, pollTimer: 0 };
 
   const el = {
@@ -1815,6 +1816,26 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   }
 
   /* ---------------------------------------------------------- animation */
+  /* Sowing tempo. Every stone gets its own beat: it rises out of the pit,
+     arcs over the board, knocks into the next one, and the chime has room to
+     ring before the next stone leaves the hand. The drop chimes run about
+     0.44s, so a step of a little over 0.3s keeps each knock on its own beat
+     instead of blurring into one pour. AI turns and the beats after a bonus
+     or a capture use the same scale of time, so nothing snaps in early. */
+  const TEMPO = {
+    lift: 240,          // stones scooped out of the pit before the first throw
+    step: 320,          // one stone: launch to next launch
+    flight: 0.90,       // of a step, so the landing lands before the next launch
+    captureStep: 62,    // spacing between stones swept into the store
+    captureFlight: 300,
+    captureHold: 180,   // a breath after the last stone has landed in the store
+    settle: 140,        // the last stone knocks, the board comes to rest
+    aiThink: 900,       // the AI takes a breath before it answers
+    bonusBeat: 420,
+    captureBeat: 380,
+    endBeat: 420
+  };
+
   function centerOf(node) {
     const r = node.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -1831,7 +1852,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     const dx = to.x - from.x;
     const dy = to.y - from.y;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    const lift = Math.min(150, Math.max(30, dist * 0.42));
+    const lift = Math.min(168, Math.max(34, dist * 0.46));
     const apex = { x: from.x + dx * 0.5, y: Math.min(from.y, to.y) - lift };
     const restY = (from.y + to.y) / 2 + size * 0.5;
 
@@ -1876,10 +1897,11 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   function landPit(i) {
     const b = pitEls[i];
     if (!b) return;
+    clearTimeout(landTimers[i]);
     b.classList.remove('land');
     void b.offsetWidth;
     b.classList.add('land');
-    setTimeout(function () { b.classList.remove('land'); }, 360);
+    landTimers[i] = setTimeout(function () { b.classList.remove('land'); }, 460);
   }
 
   function floatPlus(node, text) {
@@ -1904,7 +1926,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
     const dx = to.x - from.x, dy = to.y - from.y;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    const lift = Math.min(140, Math.max(24, dist * 0.4));
+    const lift = Math.min(156, Math.max(28, dist * 0.44));
     const mid = { x: from.x + dx * 0.5, y: Math.min(from.y, to.y) - lift };
     const frames = [
       { transform: 'translate(' + from.x + 'px,' + from.y + 'px) scale(.6)', opacity: .2 },
@@ -1958,7 +1980,8 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       else { toast('보드를 새로 맞췄어요'); renderAll(); }
       return;
     }
-    const stepMs = 118;
+    const stepMs = TEMPO.step;
+    const flyMs = Math.round(stepMs * TEMPO.flight);
 
     // a working copy we advance seed by seed, so the board fills up as it is sowed
     const view = Kalah.clone(S);
@@ -1968,7 +1991,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     view.pits[move] = 0;
     paintPit(move, 0, false);
     let from = centerOf(pitEls[move]);
-    await sleep(150);
+    await sleep(TEMPO.lift);
     pitEls[move].classList.remove('pickup');
 
     // is this the player whose turn it is (used for the gem colour)
@@ -1982,9 +2005,10 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       const to = centerOf(target);
       const color = isStore ? STORE_GEMS[k % STORE_GEMS.length] : seedColors(owner, p, view.pits[p] + 1);
 
-      throwPebble(from, to, color, stepMs * 0.92);
-      await sleep(stepMs);
+      throwPebble(from, to, color, flyMs);
+      await sleep(flyMs);
 
+      // it lands: the pit takes the stone and its chime rings out
       if (isStore) {
         view.stores[p] += 1;
         paintStore(p, view.stores[p], true);
@@ -1993,10 +2017,14 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
         paintPit(p, view.pits[p], true);
         landPit(p);
       }
-      playSound('drop', 0.95 + Math.random() * 0.2);
+      playSound('drop', 0.97 + Math.random() * 0.1);
       from = to;
+
+      // the rest of the beat, so the next stone waits its turn
+      await sleep(Math.max(40, stepMs - flyMs));
     }
     hidePebble();
+    await sleep(TEMPO.settle);
 
     // ---- capture: flash both pits while the stones fly into the store
     if (plan.capture) {
@@ -2012,11 +2040,13 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       const spots = [centerOf(a), centerOf(b)];
       const n = Math.min(7, Math.max(3, plan.capture.count));
       const gemSize = Math.max(10, Math.min(15, holeW * 0.32));
+      const sweepMs = TEMPO.captureFlight + (n - 1) * (TEMPO.captureStep + 34);
       for (let q = 0; q < n; q++) {
         flyGem(spots[q % 2], toC, STORE_GEMS[(q + who) % STORE_GEMS.length],
-               240 + q * 26, q * 42, gemSize);
+               TEMPO.captureFlight + q * 34, q * TEMPO.captureStep, gemSize);
       }
-      await sleep(520);
+      // wait until the last stone has landed in the store, then a short breath
+      await sleep(sweepMs + TEMPO.captureHold);
       a.classList.remove('capture-flash');
       b.classList.remove('capture-flash');
     }
@@ -2036,16 +2066,16 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     if (plan.bonus) {
       toast('✨ 한 번 더! 보너스 차례');
       playSound('bonus');
-      await sleep(240);
+      await sleep(TEMPO.bonusBeat);
     } else if (plan.capture) {
       toast('💎 가로채기 성공! +' + plan.capture.count + '개');
-      await sleep(260);
+      await sleep(TEMPO.captureBeat);
     }
 
     busy = false;
 
     if (S.over) {
-      await sleep(260);
+      await sleep(TEMPO.endBeat);
       showResult();
       return;
     }
@@ -2078,7 +2108,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       if (busy || S.over || S.turn !== 1) return;
       const m = Kalah.aiMove(S, opts.level);
       if (m >= 0) playMove(m);
-    }, 640);
+    }, TEMPO.aiThink);
   }
 
   /* ---------------------------------------------------------- new game / result */
