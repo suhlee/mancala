@@ -107,8 +107,8 @@ python3 tools/make_sounds.py --only drop,bonus   # 일부만
 
 ```
 python3 tools/measure_tempo.py --move 0                 # 4알 놓기
-python3 tools/measure_tempo.py --move 0 --mode ai        # 내 차례 + AI 응수
-python3 tools/measure_tempo.py --move 5                 # 한 번 더(보너스) 나는 수
+python3 tools/measure_tempo.py --move 0 --mode ai       # 내 차례 + AI 응수
+python3 tools/measure_tempo.py --move 2                 # 한 번 더(보너스) 나는 수
 ```
 
 `--state '{"pits":[...],"stores":[0,1],"turn":1}'`로 판을 지정하면 가로채기
