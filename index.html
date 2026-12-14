@@ -153,6 +153,36 @@ body{
   .tbtn[aria-pressed="true"]#btnHint{background:linear-gradient(180deg,#7a5423,#654318); color:#ffe9c4; border-color:#8a6029}
 }
 
+/* ↺ 처음부터 — the one control that throws the board away, so it wears the
+   board's own amber instead of the quiet glass, and when it needs a second
+   tap it says so on its face. */
+#btnRestart{
+  border-color:#dfae63;
+  background:linear-gradient(180deg,#fff3d9,#f6ddb2);
+  color:#6a4413;
+  box-shadow:0 6px 14px -10px rgba(190,120,30,.95), inset 0 1px 0 rgba(255,255,255,.7);
+}
+#btnRestart .ico{font-size:16px; line-height:1; display:inline-block; transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
+#btnRestart:active .ico{transform:rotate(-140deg)}
+#btnRestart.is-armed{
+  background:linear-gradient(180deg,#f8c98d,#eaa24f);
+  border-color:#c9762b; color:#3f1f05;
+  animation:armPulse 1.1s ease-in-out infinite;
+}
+@keyframes armPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(214,140,45,.5), inset 0 1px 0 rgba(255,255,255,.6)}
+  55%{box-shadow:0 0 0 6px rgba(214,140,45,0), inset 0 1px 0 rgba(255,255,255,.6)}
+}
+@media (prefers-color-scheme: dark){
+  #btnRestart{background:linear-gradient(180deg,#7c5624,#654418); border-color:#96702f; color:#ffe9c4}
+  #btnRestart.is-armed{background:linear-gradient(180deg,#b9812f,#8f5d1c); border-color:#c08a34; color:#fff2d8}
+}
+/* a narrow phone keeps ✨ and drops the words, so all four tools still fit */
+@media (max-width:389px){
+  #btnHint .lbl{display:none}
+  #btnRestart .lbl{font-size:12px}
+}
+
 /* ---------------- stage ---------------- */
 .stage{
   position:relative;
@@ -891,7 +921,10 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
       <span class="brand-name">만칼라</span>
     </div>
     <div class="bar-tools">
-      <button class="tbtn" id="btnHint" type="button" aria-pressed="true" title="도움말 반짝임">✨<span>도움말</span></button>
+      <button class="tbtn" id="btnRestart" type="button" title="처음부터 다시" aria-label="처음부터 다시">
+        <span class="ico" aria-hidden="true">↺</span><span class="lbl">처음부터</span>
+      </button>
+      <button class="tbtn" id="btnHint" type="button" aria-pressed="true" title="도움말 반짝임">✨<span class="lbl">도움말</span></button>
       <button class="tbtn" id="btnSound" type="button" data-round aria-pressed="true" title="소리 켜기/끄기" aria-label="소리">🔊</button>
       <button class="tbtn" id="btnMenu" type="button" data-round title="설정" aria-label="설정">⚙️</button>
     </div>
@@ -1325,6 +1358,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   let opts = Object.assign({}, DEFAULT_OPTS);
   let S = null;                 // authoritative position
   let busy = false;             // an animation is running
+  let moveGen = 0;              // bumped by a reset, so a sowing still in flight stops
   let aiTimer = 0;
   let toastTimer = 0;
   let pitEls = [];              // pitEls[i] -> <button>
@@ -1949,6 +1983,11 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     if (busy) return;
     const o = opts || {};
     busy = true;
+    const gen = moveGen;
+    // a ↺ reset bumps moveGen, and every wait below checks it: a sowing that
+    // was in flight when the board was thrown away never paints or lands on
+    // the fresh board, and never touches `busy` on its way out.
+    const stale = function () { return gen !== moveGen; };
     clearHints();
 
     let serverState = o.serverState || null;
@@ -1970,6 +2009,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       remote.room = r;
       remote.seq = r.event_seq;
     }
+    if (stale()) return;
 
     let plan;
     try {
@@ -1992,6 +2032,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     paintPit(move, 0, false);
     let from = centerOf(pitEls[move]);
     await sleep(TEMPO.lift);
+    if (stale()) return;
     pitEls[move].classList.remove('pickup');
 
     // is this the player whose turn it is (used for the gem colour)
@@ -2007,6 +2048,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
       throwPebble(from, to, color, flyMs);
       await sleep(flyMs);
+      if (stale()) return;
 
       // it lands: the pit takes the stone and its chime rings out
       if (isStore) {
@@ -2022,9 +2064,11 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
       // the rest of the beat, so the next stone waits its turn
       await sleep(Math.max(40, stepMs - flyMs));
+      if (stale()) return;
     }
     hidePebble();
     await sleep(TEMPO.settle);
+    if (stale()) return;
 
     // ---- capture: flash both pits while the stones fly into the store
     if (plan.capture) {
@@ -2049,6 +2093,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       await sleep(sweepMs + TEMPO.captureHold);
       a.classList.remove('capture-flash');
       b.classList.remove('capture-flash');
+      if (stale()) return;
     }
 
     S = serverState || plan.state;
@@ -2071,6 +2116,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       toast('💎 가로채기 성공! +' + plan.capture.count + '개');
       await sleep(TEMPO.captureBeat);
     }
+    if (stale()) return;
 
     busy = false;
 
@@ -2112,14 +2158,73 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   }
 
   /* ---------------------------------------------------------- new game / result */
-  function newGame(silent) {
+  /* Everything a half-played sowing would leave behind on the screen: the
+     stones still in the air, their shadows, the flashes on the pits, the
+     timers of the last knocks, the win overlay and — most importantly — the
+     lock on the pits. Called before every fresh deal, so the new board always
+     starts clean and lets the next tap through. */
+  function stopMotion() {
+    moveGen += 1;               // tells any sowing still awaiting to stand down
+    busy = false;
     clearTimeout(aiTimer);
+    hidePebble();
+    for (let i = 0; i < landTimers.length; i++) { clearTimeout(landTimers[i]); landTimers[i] = 0; }
+    const flying = document.querySelectorAll('.flygem, .floatplus');
+    for (let i = 0; i < flying.length; i++) flying[i].remove();
+    for (let i = 0; i < pitEls.length; i++) {
+      if (pitEls[i]) pitEls[i].classList.remove('land', 'pickup', 'capture-flash');
+    }
+    for (let p = 0; p < 2; p++) if (el.storeBox[p]) el.storeBox[p].classList.remove('bump');
+    $('#overlay').classList.remove('show');
+  }
+
+  function newGame(silent) {
+    stopMotion();
+    setRestartArmed(false);
     if (isRemote()) { remoteNew(silent); return; }
     S = Kalah.create();
     saveGame();
     renderAll();
     if (!silent) toast('새 판을 시작해요 🪵');
     scheduleAI();
+  }
+
+  /* ------------------------------------------------ the ↺ 처음부터 button */
+  /* A fresh board is thrown away on the first tap, because there is nothing
+     to lose yet. Once a stone has been sown — or once another person is
+     sitting at the board — the same tap only arms the button, and the second
+     one deals. The arming falls away after a moment on its own. */
+  let restartArmed = false;
+  let armTimer = 0;
+
+  const RESTART_IDLE = '처음부터';
+  const RESTART_ARMED = '한 번 더!';
+
+  function setRestartArmed(on) {
+    const btn = $('#btnRestart');
+    restartArmed = !!on;
+    btn.classList.toggle('is-armed', restartArmed);
+    btn.querySelector('.lbl').textContent = restartArmed ? RESTART_ARMED : RESTART_IDLE;
+    btn.setAttribute('aria-label', restartArmed
+      ? (isRemote() ? '한 번 더 누르면 둘 다 새 판' : '한 번 더 누르면 처음부터')
+      : '처음부터 다시');
+    if (restartArmed) {
+      clearTimeout(armTimer);
+      armTimer = setTimeout(function () { setRestartArmed(false); }, 3200);
+    } else {
+      clearTimeout(armTimer);
+      armTimer = 0;
+    }
+  }
+
+  function askRestart() {
+    if (!S) return;
+    const untouched = !S.over && S.plies === 0;
+    if (restartArmed) { setRestartArmed(false); newGame(false); return; }
+    if (untouched && !isRemote()) { newGame(false); return; }
+    setRestartArmed(true);
+    toast(isRemote() ? '한 번 더 누르면 상대와 함께 새 판을 시작해요'
+                     : '한 번 더 누르면 처음부터 시작해요');
   }
 
   function showResult() {
@@ -2283,6 +2388,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     });
 
     $('#btnHint').addEventListener('click', toggleHint);
+    $('#btnRestart').addEventListener('click', askRestart);
     $('#btnSound').addEventListener('click', toggleAllSound);
     $('#btnMenu').addEventListener('click', function () { syncSettingsUI(); setSheet($('#sheetSettings')); });
     $('#btnMode').addEventListener('click', function () { syncSettingsUI(); setSheet($('#sheetSettings')); });
@@ -2339,7 +2445,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     });
 
     el.board.addEventListener('keydown', function (ev) {
-      if (ev.key === 'r' || ev.key === 'R') newGame(false);
+      if (ev.key === 'r' || ev.key === 'R') askRestart();
     });
 
     window.addEventListener('resize', function () {
