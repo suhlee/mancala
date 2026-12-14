@@ -734,6 +734,8 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
   background:#fffdf8; color:#3c2712; font-family:inherit;
   transition:transform .12s, border-color .2s, box-shadow .2s, background .2s;
 }
+/* 서버가 없는 빌드(플레이스토어 판)에서는 원격 대전 카드를 아예 감춘다 */
+.modecard[hidden]{display:none}
 .modecard:active{transform:scale(.975)}
 .modecard .mt{
   font-family:Jua,Pretendard,sans-serif; font-size:14.5px; line-height:1.2;
@@ -1368,6 +1370,17 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   const landTimers = [];        // one per pit, so a quick second stone restarts cleanly
   const remote = { seat: null, seq: -1, room: null, pollTimer: 0 };
 
+  /* 플레이스토어에 올리는 앱은 폰 한 대에서만 도는 판이라 서버가 없다. 그 빌드에서는
+     🌐 원격 대전 카드를 아예 내놓지 않는다(눌러도 열리지 않는 카드를 보여주지 않도록). */
+  const standalone = (function () {
+    try {
+      if (window.MANCALA_STANDALONE) return true;
+      const cap = window.Capacitor;
+      if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) return true;
+      return location.protocol === 'capacitor:' || location.protocol === 'file:';
+    } catch (e) { return false; }
+  })();
+
   const el = {
     board: $('#board'),
     rowTop: $('#rowTop'),
@@ -1422,6 +1435,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       const stores = [Math.max(0, d.stores[0] | 0), Math.max(0, d.stores[1] | 0)];
       const total = pits.reduce(function (a, b) { return a + b; }, 0) + stores[0] + stores[1];
       if (total !== Kalah.PIT_COUNT * Kalah.SEEDS_PER_PIT) return null;   // not a real board
+      savedGems = readGems(d.gems);
       return {
         pits: pits,
         stores: stores,
@@ -1437,9 +1451,28 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     try {
       localStorage.setItem(KEY_GAME, JSON.stringify({
         v: 1, pits: S.pits, stores: S.stores, turn: S.turn,
-        over: S.over, winner: S.winner, plies: S.plies
+        over: S.over, winner: S.winner, plies: S.plies, gems: gems
       }));
     } catch (e) {}
+  }
+
+  /* 저장해 둔 구슬 색은 모양이 맞을 때만 쓴다. 개수는 판과 맞춰 다시 세우므로,
+     예전 저장(색 없이 개수만 있던 판)도 그대로 열린다. */
+  function readGems(raw) {
+    try {
+      if (!raw || !Array.isArray(raw.pits) || !Array.isArray(raw.stores)) return null;
+      if (raw.pits.length !== Kalah.PIT_COUNT) return null;
+      const pits = [];
+      for (let i = 0; i < Kalah.PIT_COUNT; i++) {
+        if (!Array.isArray(raw.pits[i])) return null;
+        pits.push(raw.pits[i].filter(function (c) { return typeof c === 'string'; }));
+      }
+      const stores = [0, 1].map(function (p) {
+        const row = raw.stores[p];
+        return Array.isArray(row) ? row.filter(function (c) { return typeof c === 'string'; }) : [];
+      });
+      return { pits: pits, stores: stores };
+    } catch (e) { return null; }
   }
 
   /* ---------------------------------------------------------- sound */
@@ -1560,6 +1593,12 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     return s;
   }
 
+  /* 보석 하나하나의 색. 규칙(S)은 개수만 들고, 이 장부가 구멍과 주머니에 든 구슬을
+     순서대로 기억한다 — 손으로 집은 그 구슬이 그 색 그대로 날아가 그 색 그대로 쌓인다.
+     서버가 준 판처럼 개수만 아는 상태가 오면 syncGems 가 개수에 맞춰 채운다. */
+  const gems = { pits: [], stores: [[], []] };
+  let savedGems = null;        // 저장한 판을 열 때 같이 꺼낸 구슬 색(한 번만 쓴다)
+
   /* ---------------------------------------------------------- board build */
   function buildPits() {
     const frag = [[], []];
@@ -1585,32 +1624,36 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     if (w > 0) holeW = w * 0.78;
   }
 
-  function paintPit(i, count, popLast) {
+  function paintPit(i, popLast) {
     const b = pitEls[i];
     if (!b) return;
+    const list = gems.pits[i] || [];
+    const count = list.length;
     const holder = b.querySelector('.seeds');
     const size = seedSizeFor(count);
     holder.innerHTML = '';
     for (let k = 0; k < count; k++) {
-      const c = seedColors(Kalah.ownerOf(i), i, k);
       const tw = (count <= 12 && (k * 7 + i * 5) % 6 === 0) ? ((k * 13 + i * 11) % 34) / 10 : -1;
-      holder.appendChild(makeSeed(c, size, !!popLast && k === count - 1, tw));
+      holder.appendChild(makeSeed(list[k], size, !!popLast && k === count - 1, tw));
     }
     b.querySelector('.cnt').textContent = String(count);
     b.classList.toggle('empty', count === 0);
     b.setAttribute('aria-label', PIT_LABEL[i] + ' 칸, 보석 ' + count + '개');
   }
 
-  function paintStore(p, count, bump) {
+  function paintStore(p, bump) {
     const holder = el.storeSeeds[p];
     const box = el.storeBox[p];
+    const list = gems.stores[p] || [];
+    const count = list.length;
     const shown = Math.min(count, 26);
     const size = Math.max(4, Math.min(9, holeW * 0.24));
     holder.innerHTML = '';
-    for (let k = 0; k < shown; k++) {
-      const c = STORE_GEMS[(k + p * 2) % STORE_GEMS.length];
+    // the newest stones sit at the top of the pile, so the pile shows its tail
+    const first = count - shown;
+    for (let k = first; k < count; k++) {
       const tw = (k % 7 === 0) ? ((k * 9 + p * 4) % 30) / 10 : -1;
-      holder.appendChild(makeSeed(c, size, false, tw));
+      holder.appendChild(makeSeed(list[k], size, false, tw));
     }
     el.storeCount[p].textContent = String(count);
     if (bump) {
@@ -1620,10 +1663,43 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     }
   }
 
+  /* ---------------------------------------------------------- gem ledger */
+  /** 개수만 아는 판(처음 판·저장 복원·서버 동기화)에 맞춰 구슬 색을 새로 깐다. */
+  function resetGems(state) {
+    gems.pits = [];
+    for (let i = 0; i < Kalah.PIT_COUNT; i++) {
+      const row = [];
+      for (let k = 0; k < state.pits[i]; k++) row.push(seedColors(Kalah.ownerOf(i), i, k));
+      gems.pits.push(row);
+    }
+    gems.stores = [[], []];
+    for (let p = 0; p < 2; p++) {
+      for (let k = 0; k < state.stores[p]; k++) gems.stores[p].push(STORE_GEMS[(k + p * 2) % STORE_GEMS.length]);
+    }
+  }
+
+  /** 판과 장부의 개수를 맞춘다 — 이미 든 구슬은 그 색 그대로 두고, 모자란 것만 채운다. */
+  function syncGems(state) {
+    if (!gems.pits || gems.pits.length !== Kalah.PIT_COUNT) { resetGems(state); return; }
+    for (let i = 0; i < Kalah.PIT_COUNT; i++) {
+      const list = gems.pits[i] || [];
+      if (list.length > state.pits[i]) list.length = state.pits[i];
+      while (list.length < state.pits[i]) list.push(seedColors(Kalah.ownerOf(i), i, list.length));
+      gems.pits[i] = list;
+    }
+    for (let p = 0; p < 2; p++) {
+      const list = gems.stores[p] || [];
+      if (list.length > state.stores[p]) list.length = state.stores[p];
+      while (list.length < state.stores[p]) list.push(STORE_GEMS[(list.length + p * 2) % STORE_GEMS.length]);
+      gems.stores[p] = list;
+    }
+  }
+
   function renderBoard(state) {
-    for (let i = 0; i < Kalah.PIT_COUNT; i++) paintPit(i, state.pits[i], false);
-    paintStore(0, state.stores[0], false);
-    paintStore(1, state.stores[1], false);
+    syncGems(state);
+    for (let i = 0; i < Kalah.PIT_COUNT; i++) paintPit(i, false);
+    paintStore(0, false);
+    paintStore(1, false);
   }
 
   function renderPlates() {
@@ -1679,6 +1755,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
   /* ---------------------------------------------------------- remote room */
   async function api(path, body) {
+    if (standalone) throw new Error('standalone: no server');
     const res = await fetch('api/' + path, {
       method: body ? 'POST' : 'GET',
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
@@ -1853,21 +1930,22 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   /* Sowing tempo. Every stone gets its own beat: it rises out of the pit,
      arcs over the board, knocks into the next one, and the chime has room to
      ring before the next stone leaves the hand. The drop chimes run about
-     0.44s, so a step of a little over 0.3s keeps each knock on its own beat
-     instead of blurring into one pour. AI turns and the beats after a bonus
-     or a capture use the same scale of time, so nothing snaps in early. */
+     0.44s, so a step of ~0.45s lands one knock per chime with a little air
+     between them — the pour reads as separate stones rather than one stream.
+     AI turns and the beats after a bonus or a capture use the same scale of
+     time, so nothing snaps in early. */
   const TEMPO = {
-    lift: 240,          // stones scooped out of the pit before the first throw
-    step: 320,          // one stone: launch to next launch
-    flight: 0.90,       // of a step, so the landing lands before the next launch
-    captureStep: 62,    // spacing between stones swept into the store
-    captureFlight: 300,
-    captureHold: 180,   // a breath after the last stone has landed in the store
-    settle: 140,        // the last stone knocks, the board comes to rest
-    aiThink: 900,       // the AI takes a breath before it answers
-    bonusBeat: 420,
-    captureBeat: 380,
-    endBeat: 420
+    lift: 320,          // stones scooped out of the pit before the first throw
+    step: 450,          // one stone: launch to next launch
+    flight: 0.86,       // of a step (~387ms), so the landing knocks before the next launch
+    captureStep: 80,    // spacing between stones swept into the store
+    captureFlight: 380,
+    captureHold: 230,   // a breath after the last stone has landed in the store
+    settle: 180,        // the last stone knocks, the board comes to rest
+    aiThink: 1000,      // the AI takes a breath before it answers
+    bonusBeat: 520,
+    captureBeat: 470,
+    endBeat: 520
   };
 
   function centerOf(node) {
@@ -2028,8 +2106,12 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
     pitEls[move].classList.add('pickup');
     playSound('pickup');
+    // the hand takes the stones that are really in that pit — their colours,
+    // in the order they sit — and every throw is one of those, front to back
+    const hand = (gems.pits[move] || []).slice();
     view.pits[move] = 0;
-    paintPit(move, 0, false);
+    gems.pits[move] = [];
+    paintPit(move, false);
     let from = centerOf(pitEls[move]);
     await sleep(TEMPO.lift);
     if (stale()) return;
@@ -2044,7 +2126,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       const p = isStore ? (slot === Kalah.STORE_SLOT[0] ? 0 : 1) : Kalah.pitOfSlot(slot);
       const target = isStore ? el.storeBox[p].querySelector('.pocket') : pitEls[p];
       const to = centerOf(target);
-      const color = isStore ? STORE_GEMS[k % STORE_GEMS.length] : seedColors(owner, p, view.pits[p] + 1);
+      const color = hand[k] || (isStore ? STORE_GEMS[k % STORE_GEMS.length] : seedColors(owner, p, view.pits[p] + 1));
 
       throwPebble(from, to, color, flyMs);
       await sleep(flyMs);
@@ -2053,10 +2135,12 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       // it lands: the pit takes the stone and its chime rings out
       if (isStore) {
         view.stores[p] += 1;
-        paintStore(p, view.stores[p], true);
+        gems.stores[p].push(color);
+        paintStore(p, true);
       } else {
         view.pits[p] += 1;
-        paintPit(p, view.pits[p], true);
+        gems.pits[p].push(color);
+        paintPit(p, true);
         landPit(p);
       }
       playSound('drop', 0.97 + Math.random() * 0.1);
@@ -2082,11 +2166,17 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       const pocket = el.storeBox[who].querySelector('.pocket');
       const toC = centerOf(pocket);
       const spots = [centerOf(a), centerOf(b)];
-      const n = Math.min(7, Math.max(3, plan.capture.count));
+      // the stones that are really taken: the one that just landed, then every
+      // stone of the pit across from it — those are the ones that fly home
+      const landing = (gems.pits[plan.capture.pit] || []).slice();
+      const across = (gems.pits[plan.capture.opposite] || []).slice();
+      const taken = landing.concat(across);
+      const n = Math.max(1, Math.min(8, taken.length));
       const gemSize = Math.max(10, Math.min(15, holeW * 0.32));
       const sweepMs = TEMPO.captureFlight + (n - 1) * (TEMPO.captureStep + 34);
       for (let q = 0; q < n; q++) {
-        flyGem(spots[q % 2], toC, STORE_GEMS[(q + who) % STORE_GEMS.length],
+        const color = taken[q] || STORE_GEMS[(q + who) % STORE_GEMS.length];
+        flyGem(spots[q % 2], toC, color,
                TEMPO.captureFlight + q * 34, q * TEMPO.captureStep, gemSize);
       }
       // wait until the last stone has landed in the store, then a short breath
@@ -2094,13 +2184,17 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       a.classList.remove('capture-flash');
       b.classList.remove('capture-flash');
       if (stale()) return;
+      // those same stones, colours and all, now sit in the store
+      for (let q = 0; q < taken.length; q++) gems.stores[who].push(taken[q]);
+      gems.pits[plan.capture.pit] = [];
+      gems.pits[plan.capture.opposite] = [];
     }
 
     S = serverState || plan.state;
     renderBoard(S);
     if (plan.capture) {
       const who = Kalah.ownerOf(plan.capture.pit);
-      paintStore(who, S.stores[who], true);
+      paintStore(who, true);
       floatPlus(el.storeBox[who], '+' + plan.capture.count);
     }
 
@@ -2183,6 +2277,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     setRestartArmed(false);
     if (isRemote()) { remoteNew(silent); return; }
     S = Kalah.create();
+    resetGems(S);
     saveGame();
     renderAll();
     if (!silent) toast('새 판을 시작해요 🪵');
@@ -2296,7 +2391,8 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       b.setAttribute('aria-pressed', String(b.dataset.level === opts.level));
     });
     $('#aiRow').hidden = opts.mode !== 'ai';
-    $('#remoteNote').hidden = opts.mode !== 'remote';
+    if (standalone) $('#cardRemote').hidden = true;
+    $('#remoteNote').hidden = standalone || opts.mode !== 'remote';
     $('#rowName1').style.display = (opts.mode === 'ai' || opts.mode === 'remote') ? 'none' : '';
     $('#lblName0').textContent = opts.mode === 'remote' ? '내 이름' : '아래쪽 (나)';
     $('#confirmNew').querySelector('p').textContent = opts.mode === 'remote'
@@ -2313,6 +2409,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   }
 
   function setMode(mode) {
+    if (mode === 'remote' && standalone) return;
     if (opts.mode === mode) return;
     opts.mode = mode;
     saveOpts();
@@ -2464,6 +2561,8 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
     const saved = loadGame();
     S = saved || Kalah.create();
+    if (saved && savedGems) { gems.pits = savedGems.pits; gems.stores = savedGems.stores; }
+    savedGems = null;
     renderAll();
     if (!saved) saveGame();
 

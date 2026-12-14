@@ -1,0 +1,23 @@
+{
+  "name": "mancala",
+  "version": "1.0.0",
+  "private": true,
+  "description": "만칼라 — 3D 원목 만칼라(Kalah 6x2) 보드게임, Google Play 패키지",
+  "author": "suhlee",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "node scripts/build-www.mjs",
+    "sync": "node scripts/build-www.mjs && cap sync android",
+    "aab": "node scripts/build-www.mjs && cap sync android && cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

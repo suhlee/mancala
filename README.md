@@ -14,6 +14,30 @@
 - 🥒 피클 AI — 쉬움(무작위에 가까움) / 보통(알파-베타 미니맥스, 5수 앞)
 - 🌐 원격 대전 — 초대한 사람과 각자 폰에서 같은 판을 두는 모드
 
+## 📱 플레이스토어 (.aab)
+
+같은 게임을 안드로이드 앱으로 묶어 두었습니다. 순서와 문구는 **[docs/PLAYSTORE_RELEASE.md](docs/PLAYSTORE_RELEASE.md)** 에 전부 있습니다.
+
+```
+npm ci
+npm run build          # www/ — index.html + sounds/ (바깥 주소가 하나라도 있으면 실패)
+npx cap sync android
+cd android && ./gradlew bundleRelease   # → app/build/outputs/bundle/release/app-release.aab
+```
+
+안드로이드 SDK 가 없는 곳에서는 GitHub Actions 로 만듭니다: 저장소 → **Actions → Android AAB → Run workflow**.
+결과는 실행 화면 아래 Artifacts 에서(`mancala-release-aab` · `mancala-debug-apk`) 내려받습니다.
+업로드 키 시크릿(`ANDROID_KEYSTORE_BASE64` · `KEYSTORE_PASSWORD` · `KEY_ALIAS` · `KEY_PASSWORD`)을 넣으면
+그 키로 서명하고, 없으면 서명 없이 빌드해 그 사실을 요약에 적습니다(플레이 콘솔은 서명된 번들만 받습니다).
+
+앱에서는 **🌐 원격 대전이 나오지 않습니다.** 서버가 필요한 모드라, 폰 한 대에서 도는 스토어 판에서는
+카드를 아예 감춥니다(`window.MANCALA_STANDALONE`, Capacitor 감지, `file:` 로 열었을 때). 그래서 앱은
+인터넷 없이 1인 · 2인 플레이가 100% 돌아가고, 점수·이름은 기기 밖으로 나가지 않습니다
+([개인정보처리방침](docs/privacy.html)).
+
+아이콘·대표 이미지·스크린샷은 `tools/make_icons.py` · `tools/make_store_assets.py` 로 언제든 다시 그립니다
+(같은 SVG 에서 512 아이콘·적응형 아이콘·스플래시가 나오고, 스크린샷은 실제 게임 화면을 찍어 compositing 합니다).
+
 ## ↺ 처음부터 다시하기
 
 상단바 왼쪽의 **↺ 처음부터** 버튼은 열려 있는 설정과 상관없이 언제나 보입니다.
@@ -53,6 +77,12 @@
 index.html            게임 전체 (CSS·JS·규칙 엔진이 모두 안에 있습니다)
 app.py                원격 대전용 Flask 백엔드 (방 하나, 좌석 둘)
 screenshot.jpg        화면 캡처
+capacitor.config.json 플레이스토어 앱 설정 (appId com.suhlee.mancala, webDir www)
+scripts/build-www.mjs index.html + sounds/ 를 www/ 로 묶기 (바깥 주소가 있으면 실패)
+android/              Capacitor 안드로이드 프로젝트 (JDK 21 · compileSdk 36)
+.github/workflows/    android-aab.yml — .aab 자동 빌드
+store-assets/         플레이스토어 그래픽 (아이콘 512 · 대표 이미지 1024×500 · 스크린샷 4장)
+docs/                 PLAYSTORE_RELEASE.md (올리는 순서·문구·설문 답변) · privacy.html
 sounds/drop.mp3       루비가 나무 그릇에 또각 (가장 낮고 따뜻한 소리)
 sounds/drop2.mp3      사파이어 — 조금 높고 유리 같은 소리
 sounds/drop3.mp3      에메랄드 — 밝고 짧게 울리는 소리
@@ -113,12 +143,12 @@ python3 tools/make_sounds.py --only drop,bonus   # 일부만
 
 | 값 | 지금 | 하는 일 |
 | --- | --- | --- |
-| `lift` | 240ms | 구멍에서 보석을 움켜쥐고 첫 알을 던지기까지 |
-| `step` | 320ms | 한 알이 떠나고 다음 알이 떠나기까지 |
-| `flight` | 0.90 | 한 스텝 중 날아가는 비율 (320 × 0.9 ≈ 288ms) — 착지가 다음 알보다 먼저 |
-| `settle` | 140ms | 마지막 알이 또각이고 판이 가라앉는 여유 |
-| `aiThink` | 900ms | 피클 AI가 응수하기 전 한 박자 |
-| `bonusBeat` · `captureBeat` · `endBeat` | 420 · 380 · 420ms | 한 번 더 · 가로채기 · 결과 화면 앞 여유 |
+| `lift` | 320ms | 구멍에서 보석을 움켜쥐고 첫 알을 던지기까지 |
+| `step` | 450ms | 한 알이 떠나고 다음 알이 떠나기까지 |
+| `flight` | 0.86 | 한 스텝 중 날아가는 비율 (450 × 0.86 ≈ 387ms) — 착지가 다음 알보다 먼저 |
+| `settle` | 180ms | 마지막 알이 또각이고 판이 가라앉는 여유 |
+| `aiThink` | 1000ms | 피클 AI가 응수하기 전 한 박자 |
+| `bonusBeat` · `captureBeat` · `endBeat` | 520 · 470 · 520ms | 한 번 더 · 가로채기 · 결과 화면 앞 여유 |
 
 바꾼 뒤 실제로 그 박자로 도는지는 이렇게 재어 봅니다.
 
@@ -138,6 +168,8 @@ python3 tests/run_tests.py          # 규칙 엔진 (node 또는 quickjs)
 python3 tests/test_backend.py       # 원격 대전 API (Flask 테스트 클라이언트)
 python3 tests/test_rules_match.py   # 서버 규칙과 브라우저 규칙이 같은 게임인지 대조
 python3 tests/test_reset.py         # ↺ 처음부터 버튼 (헤드리스 Chromium, Playwright)
+python3 tests/test_gems.py          # 집은 구슬이 그 색 그대로 날아가 쌓이는지 (24개 검사)
+python3 tests/test_standalone.py    # 플레이스토어 빌드(www/)가 오프라인 단독으로 도는지
 ```
 
 `tests/test_reset.py`는 페이지를 루프백 포트로 띄우고 진짜 브라우저로 눌러 봅니다.

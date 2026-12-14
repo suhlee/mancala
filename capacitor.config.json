@@ -1,0 +1,14 @@
+{
+  "appId": "com.suhlee.mancala",
+  "appName": "만칼라",
+  "webDir": "www",
+  "backgroundColor": "#14251d",
+  "android": {
+    "backgroundColor": "#14251d",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

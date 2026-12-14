@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 적응형 아이콘의 바탕 — 게임 화면의 어두운 펠트 -->
+    <color name="ic_launcher_background">#14251d</color>
+</resources>

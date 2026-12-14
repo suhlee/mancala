@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">만칼라</string>
+    <string name="title_activity_main">만칼라</string>
+    <string name="package_name">com.suhlee.mancala</string>
+    <string name="custom_url_scheme">com.suhlee.mancala</string>
+</resources>

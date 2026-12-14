@@ -20,3 +20,23 @@ data/
 .vscode/
 .idea/
 *.swp
+
+# Capacitor / Android build
+node_modules/
+www/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/app/release.jks
+android/keystore.properties
+*.jks
+*.keystore
+*.aab
+*.apk
+
+# Capacitor 가 cap sync 때마다 다시 만드는 웹 자산 사본
+android/app/src/main/assets/public/
+
+# 스크린샷 원본 캡처(중간 산출물)
+store-assets/_raw/

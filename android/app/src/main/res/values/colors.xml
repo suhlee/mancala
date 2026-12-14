@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 게임 화면에서 가져온 색 — 나무 판·펠트·보석 -->
+    <color name="colorPrimary">#25452f</color>
+    <color name="colorPrimaryDark">#0c1a13</color>
+    <color name="colorAccent">#e8b84b</color>
+    <color name="splashBackground">#14251d</color>
+</resources>
