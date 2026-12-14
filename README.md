@@ -1,5 +1,7 @@
 # 🪵 만칼라 — Mancala (Kalah 6×2)
 
+<img src="screenshot.jpg" alt="만칼라 화면" width="320">
+
 나무 판 위에 유리 구슬을 하나씩 떨어뜨리는 만칼라(칼라) 보드게임입니다.
 7살 아이와 어른이 같이 하려고 만들었습니다. 한 파일짜리 웹 페이지(`index.html`)로
 돌아가고, 두 사람이 각자 폰에서 두는 **원격 대전**만 작은 Flask 백엔드(`app.py`)를 씁니다.
@@ -31,6 +33,7 @@
 ```
 index.html            게임 전체 (CSS·JS·규칙 엔진이 모두 안에 있습니다)
 app.py                원격 대전용 Flask 백엔드 (방 하나, 좌석 둘)
+screenshot.jpg        화면 캡처
 sounds/drop.mp3       구슬 떨어지는 소리
 sounds/bonus.mp3      "한 번 더" 소리
 sounds/capture.mp3    "가로채기" 소리
