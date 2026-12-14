@@ -40,9 +40,9 @@
   --plate:#fffaf0cc;
   --rule:rgba(120,85,45,.16);
 
-  --gap: clamp(4px, 1.5vw, 9px);
-  --pad: clamp(9px, 2.8vw, 18px);
-  --store-w: clamp(26px, 7.2vw, 48px);
+  --gap: clamp(3.5px, 1.15vw, 7px);
+  --pad: clamp(8px, 2.4vw, 16px);
+  --store-w: clamp(22px, 6vw, 42px);
 
   --shadow-board: 0 20px 34px -16px rgba(68,38,8,.55), 0 4px 0 rgba(96,58,18,.22);
 }
@@ -156,24 +156,43 @@ body{
 /* ---------------- stage ---------------- */
 .stage{
   position:relative;
-  flex:1 1 auto; display:flex; flex-direction:column; justify-content:center;
+  flex:1 1 auto;
+  display:flex; flex-direction:column; justify-content:space-between;
   align-items:center; gap: clamp(7px, 2vw, 14px); min-height:0;
-  padding-top: clamp(4px, 3vh, 26px);
-}
-.scatter{position:absolute; inset:0; pointer-events:none; z-index:0}
-.scatter i{
-  position:absolute; left:var(--x); top:var(--y);
-  width:var(--s); height:var(--s); border-radius:50%; opacity:.62;
+  padding: clamp(10px, 2.6vh, 22px) clamp(9px, 2.6vw, 18px) clamp(10px, 2.4vh, 20px);
+  border-radius: clamp(20px, 5.4vw, 30px);
   background:
-    radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
-    radial-gradient(circle at 68% 76%, rgba(0,0,0,.22), rgba(0,0,0,0) 58%),
-    radial-gradient(circle at 40% 34%, var(--c1), var(--c2) 78%);
-  box-shadow:0 4px 8px -3px rgba(80,45,10,.5);
-  transform:rotate(var(--r, 0deg));
+    radial-gradient(46% 22% at 50% 41%, rgba(255,228,186,.16), rgba(255,228,186,0) 74%),
+    radial-gradient(80% 34% at 50% 30%, rgba(140,255,210,.06), rgba(140,255,210,0) 76%),
+    radial-gradient(120% 62% at 50% -18%, rgba(0,0,0,.5), rgba(0,0,0,0) 66%),
+    radial-gradient(90% 40% at 50% 116%, rgba(0,0,0,.55), rgba(0,0,0,0) 62%),
+    repeating-linear-gradient(43deg, rgba(255,255,255,.014) 0 1px, rgba(0,0,0,.022) 1px 2px),
+    repeating-linear-gradient(-47deg, rgba(255,255,255,.012) 0 1px, rgba(0,0,0,.02) 1px 3px),
+    linear-gradient(176deg, #33473c 0%, #26342c 52%, #19221d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.10),
+    inset 0 0 60px rgba(0,0,0,.45),
+    inset 0 -16px 30px rgba(0,0,0,.4),
+    0 0 0 1px rgba(255,255,255,.07),
+    0 14px 26px -20px rgba(20,30,25,.9);
+  overflow:hidden;
 }
+@media (prefers-color-scheme: dark){
+  .stage{
+    background:
+      radial-gradient(62% 34% at 50% 44%, rgba(196,255,226,.09), rgba(196,255,226,0) 72%),
+      radial-gradient(120% 62% at 50% -18%, rgba(0,0,0,.6), rgba(0,0,0,0) 66%),
+      repeating-linear-gradient(43deg, rgba(255,255,255,.012) 0 1px, rgba(0,0,0,.025) 1px 2px),
+      linear-gradient(176deg, #2a3b32 0%, #1e2a23 52%, #131a16 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 60px rgba(0,0,0,.5), 0 14px 26px -20px rgba(0,0,0,.9);
+  }
+}
+
 .table{
   position:relative; z-index:1;
-  width:100%; display:flex; flex-direction:column; gap: clamp(7px, 2vw, 14px);
+  width:100%; flex:1 1 auto; min-height:0;
+  display:flex; flex-direction:column; justify-content:space-between;
+  gap: clamp(8px, 2vw, 16px);
 }
 /* 원격 대전 seat 1: the board turns around so each player keeps their own row
    at the bottom, and the numbers turn back so they stay readable. */
@@ -186,19 +205,21 @@ html[data-seat="1"] .table .store .tag{transform:rotate(180deg)}
 .notice{
   width:100%; text-align:center; line-height:1.5;
   padding:9px 13px; border-radius:13px;
-  font-size:12.5px; font-weight:600; color:var(--ink-soft);
-  background:var(--plate); border:1px dashed var(--rule);
+  font-size:12.5px; font-weight:600; color:#f2ddbd;
+  background:rgba(255,238,208,.10); border:1px dashed rgba(255,226,180,.34);
   backdrop-filter:blur(8px);
 }
 .notice[hidden]{display:none}
 
 /* name plates */
 .plate{
+  position:relative; z-index:3;
   display:flex; align-items:center; gap:9px;
-  padding:9px 14px; border-radius:16px;
-  background:var(--plate);
-  border:1px solid var(--rule);
-  box-shadow:0 6px 16px -12px rgba(70,40,10,.6);
+  padding:11px 15px; border-radius:16px;
+  background:linear-gradient(180deg,#fffaf0,#f2e0c2);
+  border:1px solid rgba(255,244,214,.7);
+  color:#3c2712;
+  box-shadow:0 12px 24px -14px rgba(0,0,0,.85), inset 0 1px 0 #fff, 0 0 0 1px rgba(120,80,35,.18);
   backdrop-filter:blur(10px);
   transition:box-shadow .3s, border-color .3s, opacity .3s, transform .3s;
   transform-origin:center center;
@@ -211,11 +232,12 @@ html[data-seat="1"] .table .store .tag{transform:rotate(180deg)}
 .plate-bottom .pdot{background:radial-gradient(circle at 34% 30%, #ffe3b0, #e3812f 68%, #b85c17)}
 .plate .pname{
   font-family:Jua,Pretendard,sans-serif; font-size:19px; line-height:1.1;
+  color:#3c2712;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:40vw;
 }
 .plate .pnum{
   margin-left:auto; font-family:Jua,Pretendard,sans-serif; font-size:21px; line-height:1;
-  color:var(--ink); font-variant-numeric:tabular-nums;
+  color:#3c2712; font-variant-numeric:tabular-nums;
   display:flex; align-items:center; gap:5px;
 }
 .plate .pnum::before{
@@ -235,41 +257,96 @@ html[data-seat="1"] .table .store .tag{transform:rotate(180deg)}
 }
 .plate.is-turn .pturn{opacity:1; transform:scale(1)}
 .plate.is-turn{
-  border-color:rgba(226,174,86,.85);
-  box-shadow:0 0 0 2px rgba(246,199,120,.38), 0 10px 22px -14px rgba(200,140,40,.9);
+  border-color:rgba(255,214,140,.95);
+  box-shadow:0 0 0 2px rgba(246,199,120,.55), 0 12px 26px -14px rgba(0,0,0,.9), 0 0 22px rgba(240,170,60,.35);
 }
 .plate.is-idle{opacity:.72}
 html[data-mode="face"] .plate-top{transform:rotate(180deg)}
 
-/* ---------------- board ---------------- */
+/* ---------------- the table & the 3D board ---------------- */
+/* The board is a real slab lying on the table: the arena gives the perspective,
+   the board tips away from the player, and the stack of shadows under it draws
+   the thick walnut side wall. */
+.arena{
+  position:relative; width:100%; z-index:1;
+  perspective: 980px;
+  perspective-origin: 50% 40%;
+  padding: 14px 0 22px;
+}
+.arena .contact{ /* the soft shadow the slab throws on the cloth */
+  position:absolute; left:3%; right:3%; bottom:5px; height:36px;
+  border-radius:50%;
+  background:radial-gradient(50% 50% at 50% 46%, rgba(46,24,0,.5), rgba(46,24,0,.18) 56%, rgba(46,24,0,0) 78%);
+  filter:blur(6px);
+  pointer-events:none; z-index:0;
+}
+/* a linen runner under the board, so the table has layers */
+.arena .runner{
+  display:none;
+}
 .board{
   position:relative;
+  --dy: 1;
+  --hole-lit: 180deg;
   display:flex; gap:var(--gap);
-  padding:var(--pad);
-  border-radius:clamp(18px,5vw,30px);
+  padding: calc(var(--pad) * 2.4) calc(var(--pad) * 0.85) calc(var(--pad) * 2.0);
+  border-radius:clamp(19px,5.2vw,32px);
   background:
-    radial-gradient(125% 72% at 18% -14%, rgba(255,247,228,.5), rgba(255,247,228,0) 58%),
-    radial-gradient(90% 60% at 82% 118%, rgba(120,72,22,.22), rgba(120,72,22,0) 60%),
-    repeating-linear-gradient(93.5deg, rgba(80,45,10,.11) 0 1px, rgba(80,45,10,0) 1px 4.5px),
-    repeating-linear-gradient(88deg, rgba(118,70,22,.085) 0 7px, rgba(118,70,22,0) 7px 17px),
-    repeating-linear-gradient(90.5deg, rgba(60,32,6,.05) 0 2px, rgba(60,32,6,0) 2px 11px),
-    repeating-linear-gradient(91deg, rgba(255,238,206,.07) 0 2px, rgba(255,238,206,0) 2px 13px),
+    linear-gradient(161deg, rgba(255,250,236,.42) 0%, rgba(255,250,236,0) 34%),
+    radial-gradient(88% 58% at 84% 118%, rgba(92,52,12,.30), rgba(92,52,12,0) 62%),
+    repeating-linear-gradient(93.2deg, rgba(78,43,9,.085) 0 1px, rgba(78,43,9,0) 1px 4.5px),
+    repeating-linear-gradient(87.6deg, rgba(114,66,22,.065) 0 7px, rgba(114,66,22,0) 7px 17px),
+    repeating-linear-gradient(90.4deg, rgba(54,29,5,.045) 0 2px, rgba(54,29,5,0) 2px 11px),
+    repeating-linear-gradient(91.2deg, rgba(255,238,206,.075) 0 2px, rgba(255,238,206,0) 2px 13px),
     linear-gradient(168deg, var(--wood-1) 0%, var(--wood-2) 30%, var(--wood-3) 64%, var(--wood-4) 100%);
-  padding: calc(var(--pad) * 1.7) var(--pad) calc(var(--pad) * 1.5);
-  box-shadow:var(--shadow-board);
+  transform: rotateX(var(--tilt, 22deg)) translateZ(6px);
+  transform-origin: 50% 50%;
+  box-shadow:
+    /* the slab's side wall, lit from above */
+    0 calc(1px * var(--dy)) 0 #86561f, 0 calc(2px * var(--dy)) 0 #82531e,
+    0 calc(3px * var(--dy)) 0 #7d4f1c, 0 calc(4px * var(--dy)) 0 #784b1a,
+    0 calc(5px * var(--dy)) 0 #734818, 0 calc(6px * var(--dy)) 0 #6e4416,
+    0 calc(7px * var(--dy)) 0 #694015, 0 calc(8px * var(--dy)) 0 #643d13,
+    0 calc(9px * var(--dy)) 0 #5f3911, 0 calc(10px * var(--dy)) 0 #5a360f,
+    0 calc(11px * var(--dy)) 0 #55320e, 0 calc(12px * var(--dy)) 0 #502f0c,
+    0 calc(13px * var(--dy)) 0 #4b2c0b, 0 calc(14px * var(--dy)) 0 #46280a,
+    0 calc(15px * var(--dy)) 0 #412508, 0 calc(16px * var(--dy)) 0 #3c2207,
+    /* and the shadow it drops */
+    0 calc(26px * var(--dy)) 34px -14px rgba(46,24,0,.62);
   isolation:isolate;
   touch-action:manipulation;
+}
+html[data-seat="1"] .arena .board{ --tilt:-22deg; --dy:-1; --hole-lit:0deg; }
+html[data-seat="1"] .arena .contact{ top:5px; bottom:auto; }
+html[data-seat="1"] .pit .hole::after{ background:conic-gradient(from -12deg,
+    rgba(255,246,222,.62) 0deg, rgba(255,246,222,.12) 46deg, rgba(46,24,2,.42) 122deg,
+    rgba(46,24,2,.10) 200deg, rgba(255,246,222,.50) 292deg, rgba(255,246,222,.62) 360deg); }
+html[data-seat="1"] .store .pocket{
+  background:radial-gradient(120% 46% at 50% 88%, #33200a 0%, #452a0d 40%, #5b3a14 68%, #724a20 88%, #825528 100%);
 }
 .board::before{
   content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:2;
   box-shadow:
-    inset 0 2px 0 rgba(255,242,218,.55),
-    inset 0 -9px 18px rgba(72,40,8,.30),
-    inset 0 0 0 1px rgba(92,54,16,.30);
+    inset 0 2px 0 rgba(255,246,226,.62),
+    inset 0 -10px 18px rgba(70,38,6,.34),
+    inset 0 0 0 1.5px rgba(92,54,16,.42),
+    inset 0 0 26px rgba(110,64,20,.20);
 }
-.board::after{ /* a warm lamp reflection on the wood */
+.board::after{ /* a warm lamp reflection across the polished top */
   content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:1;
-  background:linear-gradient(118deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 34%, rgba(255,255,255,0) 66%, rgba(255,255,255,.08) 100%);
+  background:
+    radial-gradient(60% 42% at 26% 4%, rgba(255,255,255,.26), rgba(255,255,255,0) 70%),
+    linear-gradient(118deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 68%, rgba(255,255,255,.07) 100%);
+}
+/* a thin brass inlay line carved into the frame */
+.board .inlay{
+  position:absolute; inset: clamp(5px,1.4vw,9px); border-radius: inherit;
+  pointer-events:none; z-index:3;
+  border:1px solid rgba(255,240,205,.34);
+  box-shadow:
+    inset 0 0 0 1px rgba(96,58,18,.28),
+    0 1px 0 rgba(0,0,0,.16);
+  opacity:.85;
 }
 
 .pitzone{
@@ -285,7 +362,8 @@ html[data-mode="face"] .plate-top{transform:rotate(180deg)}
 html[data-mode="face"] .row-top .cnt,
 html[data-mode="face"] .row-top .mark{transform:rotate(180deg)}
 
-/* pits */
+/* pits — a bowl carved into the slab, deep in the middle, catching light on the
+   near wall */
 .pit{
   position:relative; aspect-ratio:1/1; width:100%;
   -webkit-appearance:none; appearance:none; border:0; padding:0; margin:0;
@@ -297,20 +375,46 @@ html[data-mode="face"] .row-top .mark{transform:rotate(180deg)}
 .pit .hole{
   position:absolute; inset:0; border-radius:50%;
   display:grid; place-items:center;
-  padding:15%;
+  padding:14%;
   background:
-    radial-gradient(circle at 50% 30%, var(--hole-1) 0%, var(--hole-2) 58%, var(--hole-3) 100%);
+    radial-gradient(closest-side at 50% 56%, #482c10 0%, #56361a 42%, #68431f 66%, #7b542b 84%, #8d6234 96%, #966a36 100%);
   box-shadow:
-    inset 0 6px 10px rgba(28,14,0,.62),
-    inset 0 -3px 5px rgba(255,220,170,.16),
-    0 1px 0 rgba(255,240,210,.42),
-    0 2px 4px rgba(70,40,10,.18);
+    inset 0 11px 15px -5px rgba(14,6,0,.85),
+    inset 0 3px 6px rgba(20,10,0,.55),
+    inset 0 -8px 12px -4px rgba(255,196,124,.30),
+    inset 0 0 0 1.5px rgba(66,38,10,.6),
+    0 -1px 0 rgba(255,244,214,.55),
+    0 2px 3px rgba(64,34,6,.32);
   transition:box-shadow .25s, transform .16s;
+}
+/* the inner cylindrical wall: dark far side, lit near side */
+.pit .hole::before{
+  content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none;
+  background:linear-gradient(var(--hole-lit, 180deg),
+    rgba(6,3,0,.55) 0%, rgba(20,10,0,.30) 30%, rgba(255,214,160,0) 52%,
+    rgba(255,208,150,.16) 78%, rgba(255,230,190,.34) 100%);
+  -webkit-mask:radial-gradient(closest-side, transparent 60%, #000 68%, #000 100%);
+  mask:radial-gradient(closest-side, transparent 60%, #000 68%, #000 100%);
+  opacity:.95; z-index:0;
+}
+/* the polished bevel around the rim */
+.pit .hole::after{
+  content:""; position:absolute; inset:-1px; border-radius:50%; pointer-events:none;
+  background:conic-gradient(from 168deg,
+    rgba(255,246,222,.62) 0deg, rgba(255,246,222,.12) 46deg, rgba(46,24,2,.42) 122deg,
+    rgba(46,24,2,.10) 200deg, rgba(255,246,222,.50) 292deg, rgba(255,246,222,.62) 360deg);
+  -webkit-mask:radial-gradient(closest-side, transparent 86%, #000 90%);
+  mask:radial-gradient(closest-side, transparent 86%, #000 90%);
+  opacity:.5; z-index:2;
 }
 .pit.can:active{transform:scale(.955)}
 .pit .seeds{
+  position:relative; z-index:1;
   display:flex; flex-wrap:wrap; align-content:center; justify-content:center;
-  gap:1.5px; width:100%; height:100%; overflow:hidden;
+  gap:1.5px; width:100%; height:100%; max-height:100%;
+  overflow:hidden;
+  transform:translateY(4%);
+  pointer-events:none;
 }
 .pit .cnt{
   position:absolute; right:-3px; bottom:-4px;
@@ -325,38 +429,77 @@ html[data-mode="face"] .row-top .mark{transform:rotate(180deg)}
 }
 .pit.empty .cnt{opacity:.55}
 
-/* pebbles */
+/* ---------------- gems ---------------- */
+/* Every seed is one faceted stone drawn from the #gcut symbol, tinted by its
+   own color, with a tiny star that twinkles on some of them. */
 .seed{
-  display:block; flex:0 0 auto;
+  position:relative; display:block; flex:0 0 auto;
   width:var(--seed,10px); height:var(--seed,10px);
-  border-radius:50%;
+  color:var(--g1,#e04a5c);
+  line-height:0;
+}
+.seed svg{display:block; width:100%; height:100%; pointer-events:none}
+.seed .spark{
+  position:absolute; left:-24%; top:-24%; width:148%; height:148%;
+  pointer-events:none; opacity:0;
   background:
-    radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
-    radial-gradient(circle at 68% 76%, rgba(0,0,0,.28), rgba(0,0,0,0) 58%),
-    radial-gradient(circle at 40% 34%, var(--c1), var(--c2) 78%);
-  box-shadow:inset 0 -1px 1.5px rgba(0,0,0,.25), 0 1px 1.5px rgba(40,20,0,.35);
+    radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,0) 70%);
+}
+.seed .spark::before,
+.seed .spark::after{
+  content:""; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  background:linear-gradient(90deg, rgba(255,255,255,0), #fff 46%, #fff 54%, rgba(255,255,255,0));
+  border-radius:2px;
+}
+.seed .spark::before{width:100%; height:1.6px}
+.seed .spark::after{width:1.6px; height:100%}
+.seed.twinkle .spark{animation:twinkle 3.6s ease-in-out infinite; animation-delay:var(--tw,0s)}
+@keyframes twinkle{
+  0%,72%,100%{opacity:0; transform:scale(.35) rotate(0deg)}
+  80%{opacity:.95; transform:scale(1) rotate(12deg)}
+  88%{opacity:.25; transform:scale(.7) rotate(18deg)}
 }
 .seed.drop-in{animation:seeddrop .3s cubic-bezier(.2,1.5,.45,1) both}
 @keyframes seeddrop{
-  0%{transform:translateY(-120%) scale(.45); opacity:0}
-  55%{transform:translateY(8%) scale(1.12); opacity:1}
+  0%{transform:translateY(-130%) scale(.4); opacity:0}
+  55%{transform:translateY(10%) scale(1.18); opacity:1}
   100%{transform:translateY(0) scale(1)}
 }
-.pit.pickup .hole{box-shadow:inset 0 6px 10px rgba(28,14,0,.62), 0 0 0 3px rgba(255,214,150,.45), 0 0 16px rgba(255,190,90,.5)}
+/* a stone landing: the bowl jolts and the pile shifts */
+.pit.land .hole{animation:landPulse .34s cubic-bezier(.3,1.4,.5,1)}
+@keyframes landPulse{
+  0%{transform:scale(1.02)}
+  45%{transform:scale(.975)}
+  100%{transform:scale(1)}
+}
+.pit.land .seeds{animation:pileJiggle .34s ease-out}
+@keyframes pileJiggle{
+  0%{transform:translateY(4%) scale(.96)}
+  55%{transform:translateY(5.5%) scale(1.03)}
+  100%{transform:translateY(4%) scale(1)}
+}
+.pit.pickup .hole{
+  box-shadow:
+    inset 0 11px 15px -5px rgba(14,6,0,.85),
+    inset 0 -8px 12px -4px rgba(255,196,124,.30),
+    0 0 0 3px rgba(255,214,150,.45), 0 0 16px rgba(255,190,90,.55);
+}
 
 /* hint glow (도움말) */
 .pit.hint-bonus .hole{
   box-shadow:
-    inset 0 6px 10px rgba(28,14,0,.5),
+    inset 0 11px 15px -5px rgba(14,6,0,.7),
+    inset 0 -8px 12px -4px rgba(255,196,124,.3),
     0 0 0 2.5px rgba(255,209,120,.95),
-    0 0 16px 2px var(--gold-glow);
+    0 0 18px 3px var(--gold-glow);
   animation:hintPulse 1.9s ease-in-out infinite;
 }
 .pit.hint-capture .hole{
   box-shadow:
-    inset 0 6px 10px rgba(28,14,0,.5),
+    inset 0 11px 15px -5px rgba(14,6,0,.7),
+    inset 0 -8px 12px -4px rgba(255,196,124,.3),
     0 0 0 2.5px rgba(120,232,212,.95),
-    0 0 16px 2px var(--teal-glow);
+    0 0 18px 3px var(--teal-glow);
   animation:hintPulse 1.9s ease-in-out infinite .35s;
 }
 @keyframes hintPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
@@ -375,8 +518,8 @@ html[data-mode="face"] .row-top .mark{transform:rotate(180deg)}
 /* capture flash */
 .pit.capture-flash .hole{animation:capFlash .55s ease-out}
 @keyframes capFlash{
-  0%{box-shadow:inset 0 6px 10px rgba(28,14,0,.5), 0 0 0 3px rgba(150,245,225,.95), 0 0 26px 8px var(--teal-glow)}
-  100%{box-shadow:inset 0 6px 10px rgba(28,14,0,.5), 0 0 0 0 rgba(150,245,225,0), 0 0 0 0 rgba(150,245,225,0)}
+  0%{box-shadow:inset 0 11px 15px -5px rgba(14,6,0,.7), 0 0 0 3px rgba(150,245,225,.95), 0 0 26px 8px var(--teal-glow)}
+  100%{box-shadow:inset 0 11px 15px -5px rgba(14,6,0,.7), 0 0 0 0 rgba(150,245,225,0), 0 0 0 0 rgba(150,245,225,0)}
 }
 
 /* stores */
@@ -386,18 +529,30 @@ html[data-mode="face"] .row-top .mark{transform:rotate(180deg)}
   position:relative; z-index:3;
 }
 .store .pocket{
-  flex:1 1 auto; width:100%; min-height:0;
+  position:relative; flex:1 1 auto; width:100%; min-height:0;
   border-radius:999px;
   display:flex; flex-wrap:wrap; align-content:flex-end; justify-content:center;
   gap:2px; padding:7% 8%;
   overflow:hidden;
-  background:radial-gradient(circle at 50% 22%, var(--hole-1) 0%, var(--hole-2) 56%, var(--hole-3) 100%);
+  background:
+    radial-gradient(120% 46% at 50% 12%, #33200a 0%, #452a0d 40%, #5b3a14 68%, #724a20 88%, #825528 100%);
   box-shadow:
-    inset 0 7px 12px rgba(28,14,0,.66),
-    inset 0 -4px 6px rgba(255,220,170,.14),
-    0 1px 0 rgba(255,240,210,.4),
-    2px 3px 6px rgba(70,40,10,.2);
+    inset 0 14px 18px -8px rgba(12,5,0,.9),
+    inset 6px 0 12px -8px rgba(10,4,0,.7),
+    inset -6px 0 12px -8px rgba(10,4,0,.7),
+    inset 0 -10px 14px -6px rgba(255,196,124,.28),
+    inset 0 0 0 1.5px rgba(64,37,10,.55),
+    0 -1px 0 rgba(255,244,214,.45),
+    2px 3px 6px rgba(60,32,6,.22);
+  z-index:1;
 }
+.store .pocket::before{ /* the long inner wall */
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(90deg,
+    rgba(6,3,0,.42) 0%, rgba(255,214,160,0) 22%, rgba(255,214,160,0) 78%, rgba(6,3,0,.42) 100%);
+  z-index:0;
+}
+.store .pocket .seeds{position:relative; z-index:1}
 .store .tag{
   flex:0 0 auto;
   font-family:Jua,Pretendard,sans-serif; font-size:clamp(15px,4.4vw,21px); line-height:1;
@@ -418,19 +573,38 @@ html[data-mode="face"] .row-top .mark{transform:rotate(180deg)}
 html[data-mode="face"] .store[data-p="1"] .tag{transform:rotate(180deg)}
 html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
 
-/* the traveling pebble + floating score */
+/* the gem in flight, and the soft shadow it drags over the board */
 #pebble{
   position:fixed; left:0; top:0; z-index:70; pointer-events:none;
-  width:var(--ps,11px); height:var(--ps,11px); margin:calc(var(--ps,11px) / -2) 0 0 calc(var(--ps,11px) / -2);
-  border-radius:50%; opacity:0;
-  background:
-    radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
-    radial-gradient(circle at 68% 76%, rgba(0,0,0,.25), rgba(0,0,0,0) 58%),
-    radial-gradient(circle at 40% 34%, var(--c1,#ffd27a), var(--c2,#e3812f) 78%);
-  box-shadow:0 2px 5px rgba(50,25,0,.45);
-  will-change:transform;
+  width:var(--ps,14px); height:var(--ps,14px);
+  margin:calc(var(--ps,14px) / -2) 0 0 calc(var(--ps,14px) / -2);
+  color:var(--g1,#e23a52); line-height:0; opacity:0;
+  filter:drop-shadow(0 3px 4px rgba(30,14,0,.5));
+  will-change:transform,opacity;
 }
+#pebble svg{display:block; width:100%; height:100%}
 #pebble.on{opacity:1}
+#pebbleShade{
+  position:fixed; left:0; top:0; z-index:69; pointer-events:none;
+  width:var(--ss,12px); height:calc(var(--ss,12px) * .42);
+  margin-left:calc(var(--ss,12px) / -2); margin-top:calc(var(--ss,12px) * -.21);
+  border-radius:50%; opacity:0;
+  background:radial-gradient(closest-side, rgba(26,12,0,.55), rgba(26,12,0,0));
+  will-change:transform,opacity;
+}
+#pebbleShade.on{opacity:1}
+/* extra stones in flight (a capture gathering them in) */
+.flygem{
+  position:fixed; left:0; top:0; z-index:68; pointer-events:none;
+  width:var(--ps,12px); height:var(--ps,12px);
+  margin:calc(var(--ps,12px) / -2) 0 0 calc(var(--ps,12px) / -2);
+  color:var(--g1,#e23a52); line-height:0;
+  filter:drop-shadow(0 2px 3px rgba(30,14,0,.45));
+  will-change:transform,opacity;
+}
+.flygem svg{display:block; width:100%; height:100%}
+/* the shared stone cut is never drawn by itself */
+.gemdefs{position:absolute; width:0; height:0; overflow:hidden; pointer-events:none}
 .floatplus{
   position:fixed; z-index:80; pointer-events:none;
   font-family:Jua,Pretendard,sans-serif; font-size:20px; color:#fff6dd;
@@ -658,6 +832,50 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
 </style>
 </head>
 <body>
+<!-- one faceted cut, reused by every stone on the board -->
+<svg class="gemdefs" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="gSpec" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset="52%" stop-color="#fff" stop-opacity=".32"/>
+      <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gGlow" cx="50%" cy="56%" r="56%">
+      <stop offset="0%" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset="68%" stop-color="#fff" stop-opacity=".06"/>
+      <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gShade" x1=".18" y1="0" x2=".62" y2="1">
+      <stop offset="0%" stop-color="#fff" stop-opacity=".42"/>
+      <stop offset="42%" stop-color="#fff" stop-opacity=".02"/>
+      <stop offset="100%" stop-color="#200a00" stop-opacity=".5"/>
+    </linearGradient>
+    <symbol id="gcut" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="94" rx="37" ry="6" fill="#2a1400" opacity=".26"/>
+      <polygon points="96,50 82.5,82.5 50,96 17.5,82.5 4,50 17.5,17.5 50,4 82.5,17.5"
+               fill="currentColor" stroke="#1a0700" stroke-opacity=".38" stroke-width="2.5"/>
+      <g stroke="#fff" stroke-opacity=".13" stroke-width="1.2">
+        <polygon points="29.7,58.4 17.5,82.5 4,50"   fill="#fff" opacity=".20"/>
+        <polygon points="29.7,41.6 4,50 17.5,17.5"   fill="#fff" opacity=".24"/>
+        <polygon points="41.6,29.7 17.5,17.5 50,4"   fill="#fff" opacity=".14"/>
+        <polygon points="58.4,29.7 50,4 82.5,17.5"   fill="#000" opacity=".14"/>
+        <polygon points="70.3,41.6 82.5,17.5 96,50"  fill="#000" opacity=".20"/>
+        <polygon points="70.3,58.4 96,50 82.5,82.5"  fill="#000" opacity=".26"/>
+        <polygon points="58.4,70.3 82.5,82.5 50,96"  fill="#000" opacity=".32"/>
+        <polygon points="41.6,70.3 50,96 17.5,82.5"  fill="#000" opacity=".24"/>
+      </g>
+      <polygon points="70.3,58.4 58.4,70.3 41.6,70.3 29.7,58.4 29.7,41.6 41.6,29.7 58.4,29.7 70.3,41.6"
+               fill="#fff" opacity=".10"/>
+      <circle cx="50" cy="50" r="26" fill="url(#gGlow)" opacity=".6"/>
+      <polygon points="96,50 82.5,82.5 50,96 17.5,82.5 4,50 17.5,17.5 50,4 82.5,17.5"
+               fill="url(#gShade)" opacity=".66"/>
+      <ellipse cx="38" cy="33" rx="13" ry="8" fill="url(#gSpec)" opacity=".95"/>
+      <ellipse cx="62" cy="66" rx="5" ry="3" fill="#fff" opacity=".28"/>
+      <polygon points="96,50 82.5,82.5 50,96 17.5,82.5 4,50 17.5,17.5 50,4 82.5,17.5"
+               fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2"/>
+    </symbol>
+  </defs>
+</svg>
 <div class="app">
   <header class="bar">
     <div class="brand">
@@ -680,18 +898,23 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
         <span class="pturn" id="turnTop">차례</span>
       </div>
 
-      <div class="board" id="board">
-        <div class="store" data-p="1" id="storeTop">
-          <div class="pocket"><div class="seeds" id="storeSeeds1"></div></div>
-          <div class="tag" id="storeCount1">0</div>
-        </div>
-        <div class="pitzone">
-          <div class="row row-top" id="rowTop"></div>
-          <div class="row row-bottom" id="rowBottom"></div>
-        </div>
-        <div class="store" data-p="0" id="storeBottom">
-          <div class="pocket"><div class="seeds" id="storeSeeds0"></div></div>
-          <div class="tag" id="storeCount0">0</div>
+      <div class="arena">
+        <div class="runner" aria-hidden="true"></div>
+        <div class="contact" aria-hidden="true"></div>
+        <div class="board" id="board">
+          <span class="inlay" aria-hidden="true"></span>
+          <div class="store" data-p="1" id="storeTop">
+            <div class="pocket"><div class="seeds" id="storeSeeds1"></div></div>
+            <div class="tag" id="storeCount1">0</div>
+          </div>
+          <div class="pitzone">
+            <div class="row row-top" id="rowTop"></div>
+            <div class="row row-bottom" id="rowBottom"></div>
+          </div>
+          <div class="store" data-p="0" id="storeBottom">
+            <div class="pocket"><div class="seeds" id="storeSeeds0"></div></div>
+            <div class="tag" id="storeCount0">0</div>
+          </div>
         </div>
       </div>
 
@@ -714,7 +937,8 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div id="pebble" aria-hidden="true"></div>
+<div id="pebbleShade" aria-hidden="true"></div>
+<div id="pebble" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#gcut"/></svg></div>
 
 <!-- ---------------- settings sheet ---------------- -->
 <div class="scrim" id="scrim"></div>
@@ -815,12 +1039,6 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
     </div>
   </div>
 </div>
-
-<audio id="auDrop" src="sounds/drop.mp3" preload="auto"></audio>
-<audio id="auBonus" src="sounds/bonus.mp3" preload="auto"></audio>
-<audio id="auCapture" src="sounds/capture.mp3" preload="auto"></audio>
-<audio id="auWin" src="sounds/win.mp3" preload="auto"></audio>
-<audio id="auBgm" src="sounds/bgm.mp3" preload="auto" loop></audio>
 
 <script>
 /* == KALAH_ENGINE_START == */
@@ -1082,12 +1300,13 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   const PIT_LABEL = ['아래 1', '아래 2', '아래 3', '아래 4', '아래 5', '아래 6',
                      '위 1', '위 2', '위 3', '위 4', '위 5', '위 6'];
 
-  // warm pebbles for the bottom player, cool ones for the top player
-  const PALETTE = [
-    [['#ffd98a', '#e3812f'], ['#ffb0a0', '#d9483f'], ['#ffc6d8', '#d5527c'], ['#ffeeb0', '#dd9f22']],
-    [['#b3efe2', '#2f9d8b'], ['#c4e2ff', '#3f7fc4'], ['#d0f2bd', '#5aa54a'], ['#e0d0ff', '#7a5fc0']]
+  // warm stones for the bottom player, cool ones for the top player
+  const GEMS = [
+    ['#d61f3c', '#e8890a', '#edb100', '#e02e6f'],   // ruby, amber, citrine, rose
+    ['#1f5fc9', '#0e9c60', '#7f3fdc', '#16a8be']    // sapphire, emerald, amethyst, aqua
   ];
-  const STORE_PALETTE = [['#ffd98a', '#e3812f'], ['#b3efe2', '#2f9d8b'], ['#ffc6d8', '#d5527c'], ['#c4e2ff', '#3f7fc4']];
+  const STORE_GEMS = ['#d61f3c', '#1f5fc9', '#0e9c60', '#edb100', '#7f3fdc', '#e8890a'];
+  const GEM_MARK = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#gcut"/></svg><i class="spark" aria-hidden="true"></i>';
 
   const KEY_GAME = 'mancala:game';
   const KEY_OPTS = 'mancala:opts';
@@ -1101,7 +1320,9 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   let aiTimer = 0;
   let toastTimer = 0;
   let pitEls = [];              // pitEls[i] -> <button>
-  let holeW = 30;               // measured inner width of a pit, for pebble sizing
+  let holeW = 30;               // measured inner width of a pit, for gem sizing
+  let pebAnim = null;           // the running flight of the gem
+  let shadeAnim = null;         // and the shadow it drags
   const remote = { seat: null, seq: -1, room: null, pollTimer: 0 };
 
   const el = {
@@ -1121,7 +1342,8 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     turnBottom: $('#turnBottom'),
     modeLabel: $('#modeLabel'),
     toast: $('#toast'),
-    pebble: $('#pebble')
+    pebble: $('#pebble'),
+    pebbleShade: $('#pebbleShade')
   };
 
   /* ---------------------------------------------------------- storage */
@@ -1179,7 +1401,9 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
   /* ---------------------------------------------------------- sound */
   const sfx = {
-    drop: [new Audio('sounds/drop.mp3'), new Audio('sounds/drop.mp3'), new Audio('sounds/drop.mp3')],
+    drop: [new Audio('sounds/drop.mp3'), new Audio('sounds/drop2.mp3'),
+           new Audio('sounds/drop3.mp3'), new Audio('sounds/drop4.mp3')],
+    pickup: new Audio('sounds/pickup.mp3'),
     bonus: new Audio('sounds/bonus.mp3'),
     capture: new Audio('sounds/capture.mp3'),
     win: new Audio('sounds/win.mp3'),
@@ -1207,7 +1431,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   function primeAudio() {
     if (audioReady) return;
     audioReady = true;
-    const oneShots = [].concat(sfx.drop, [sfx.bonus, sfx.capture, sfx.win]);
+    const oneShots = [].concat(sfx.drop, [sfx.pickup, sfx.bonus, sfx.capture, sfx.win]);
     oneShots.forEach(function (a) {
       try {
         a.muted = true;
@@ -1267,22 +1491,29 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   }
 
   function seedColors(owner, pitIndex, k) {
-    const set = PALETTE[owner] || PALETTE[0];
+    const set = GEMS[owner] || GEMS[0];
     return set[(pitIndex * 3 + k) % set.length];
   }
 
   function seedSizeFor(count) {
-    const f = count <= 4 ? 0.335 : count <= 6 ? 0.295 : count <= 9 ? 0.245 : count <= 14 ? 0.20 : 0.16;
-    return Math.max(5.5, holeW * f);
+    // as many stones fit side by side as the pile needs, so nothing is clipped
+    const per = Math.max(1, Math.ceil(Math.sqrt(count)));
+    const gap = 1.5;
+    const size = (holeW - (per - 1) * gap) / per * 0.98;
+    return Math.max(5, Math.min(holeW * 0.62, size));
   }
 
-  function makeSeed(c1, c2, size, dropIn) {
-    const s = document.createElement('i');
-    s.className = 'seed' + (dropIn ? ' drop-in' : '');
-    s.style.width = size + 'px';
-    s.style.height = size + 'px';
-    s.style.setProperty('--c1', c1);
-    s.style.setProperty('--c2', c2);
+  function makeSeed(color, size, dropIn, twinkleDelay) {
+    const s = document.createElement('span');
+    s.className = 'seed' + (dropIn ? ' drop-in' : '') + (twinkleDelay >= 0 ? ' twinkle' : '');
+    s.style.setProperty('--seed', size + 'px');
+    s.style.setProperty('--g1', color);
+    if (twinkleDelay >= 0) s.style.setProperty('--tw', twinkleDelay.toFixed(1) + 's');
+    s.innerHTML = GEM_MARK;
+    // every stone came out of the cutter a little differently
+    const turn = ((Math.floor(size * 7) + color.charCodeAt(3) * 13) % 12) * 30;
+    const svg = s.querySelector('svg');
+    if (svg) svg.style.transform = 'rotate(' + turn + 'deg)';
     return s;
   }
 
@@ -1319,22 +1550,24 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     holder.innerHTML = '';
     for (let k = 0; k < count; k++) {
       const c = seedColors(Kalah.ownerOf(i), i, k);
-      holder.appendChild(makeSeed(c[0], c[1], size, !!popLast && k === count - 1));
+      const tw = (count <= 12 && (k * 7 + i * 5) % 6 === 0) ? ((k * 13 + i * 11) % 34) / 10 : -1;
+      holder.appendChild(makeSeed(c, size, !!popLast && k === count - 1, tw));
     }
     b.querySelector('.cnt').textContent = String(count);
     b.classList.toggle('empty', count === 0);
-    b.setAttribute('aria-label', PIT_LABEL[i] + ' 칸, 씨앗 ' + count + '개');
+    b.setAttribute('aria-label', PIT_LABEL[i] + ' 칸, 보석 ' + count + '개');
   }
 
   function paintStore(p, count, bump) {
     const holder = el.storeSeeds[p];
     const box = el.storeBox[p];
     const shown = Math.min(count, 26);
-    const size = Math.max(4, Math.min(9, holeW * 0.2));
+    const size = Math.max(4, Math.min(9, holeW * 0.24));
     holder.innerHTML = '';
     for (let k = 0; k < shown; k++) {
-      const c = STORE_PALETTE[(k + p * 2) % STORE_PALETTE.length];
-      holder.appendChild(makeSeed(c[0], c[1], size, false));
+      const c = STORE_GEMS[(k + p * 2) % STORE_GEMS.length];
+      const tw = (k % 7 === 0) ? ((k * 9 + p * 4) % 30) / 10 : -1;
+      holder.appendChild(makeSeed(c, size, false, tw));
     }
     el.storeCount[p].textContent = String(count);
     if (bump) {
@@ -1579,23 +1812,66 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }
 
-  function throwPebble(from, to, colors, ms) {
+  function throwPebble(from, to, color, ms) {
     const peb = el.pebble;
-    const size = Math.max(8, Math.min(13, holeW * 0.28));
+    const shade = el.pebbleShade;
+    const size = Math.max(11, Math.min(17, holeW * 0.36));
     peb.style.setProperty('--ps', size + 'px');
-    peb.style.setProperty('--c1', colors[0]);
-    peb.style.setProperty('--c2', colors[1]);
-    peb.style.transition = 'none';
-    peb.style.transform = 'translate(' + from.x + 'px,' + from.y + 'px)';
+    peb.style.setProperty('--g1', color);
     peb.classList.add('on');
+
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const lift = Math.min(150, Math.max(30, dist * 0.42));
+    const apex = { x: from.x + dx * 0.5, y: Math.min(from.y, to.y) - lift };
+    const restY = (from.y + to.y) / 2 + size * 0.5;
+
+    if (typeof peb.animate === 'function') {
+      if (pebAnim) { try { pebAnim.cancel(); } catch (e) {} }
+      pebAnim = peb.animate([
+        { transform: 'translate(' + from.x + 'px,' + from.y + 'px) scale(.68) rotate(-22deg)', opacity: .4 },
+        { transform: 'translate(' + apex.x + 'px,' + apex.y + 'px) scale(1.3) rotate(4deg)', opacity: 1, offset: .5 },
+        { transform: 'translate(' + to.x + 'px,' + to.y + 'px) scale(.82) rotate(24deg)', opacity: 1 }
+      ], { duration: ms, easing: 'cubic-bezier(.34,.02,.52,1)', fill: 'forwards' });
+
+      if (shade) {
+        shade.style.setProperty('--ss', (size * 1.05) + 'px');
+        shade.classList.add('on');
+        if (shadeAnim) { try { shadeAnim.cancel(); } catch (e) {} }
+        shadeAnim = shade.animate([
+          { transform: 'translate(' + from.x + 'px,' + (from.y + size * .5) + 'px) scale(1)', opacity: .5 },
+          { transform: 'translate(' + apex.x + 'px,' + restY + 'px) scale(.58)', opacity: .2, offset: .5 },
+          { transform: 'translate(' + to.x + 'px,' + (to.y + size * .5) + 'px) scale(1)', opacity: .45 }
+        ], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
+      }
+      return;
+    }
+
+    // no Web Animations: the old straight glide, still with a little lift
+    peb.style.transition = 'none';
+    peb.style.transform = 'translate(' + from.x + 'px,' + from.y + 'px) scale(.9)';
     void peb.offsetWidth;
     peb.style.transition = 'transform ' + ms + 'ms cubic-bezier(.35,.05,.6,1)';
-    peb.style.transform = 'translate(' + to.x + 'px,' + to.y + 'px)';
+    peb.style.transform = 'translate(' + to.x + 'px,' + to.y + 'px) scale(1)';
+    if (shade) { shade.classList.remove('on'); }
   }
 
   function hidePebble() {
     el.pebble.classList.remove('on');
     el.pebble.style.transition = 'none';
+    if (el.pebbleShade) el.pebbleShade.classList.remove('on');
+    if (pebAnim) { try { pebAnim.cancel(); } catch (e) {} pebAnim = null; }
+    if (shadeAnim) { try { shadeAnim.cancel(); } catch (e) {} shadeAnim = null; }
+  }
+
+  function landPit(i) {
+    const b = pitEls[i];
+    if (!b) return;
+    b.classList.remove('land');
+    void b.offsetWidth;
+    b.classList.add('land');
+    setTimeout(function () { b.classList.remove('land'); }, 360);
   }
 
   function floatPlus(node, text) {
@@ -1607,6 +1883,36 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     span.style.top = c.y + 'px';
     document.body.appendChild(span);
     setTimeout(function () { span.remove(); }, 1000);
+  }
+
+  /* a single stone thrown on its own, so several can fly at once */
+  function flyGem(from, to, color, ms, delay, size) {
+    const g = document.createElement('div');
+    g.className = 'flygem';
+    g.style.setProperty('--ps', size + 'px');
+    g.style.setProperty('--g1', color);
+    g.innerHTML = '<svg viewBox="0 0 100 100"><use href="#gcut"/></svg>';
+    document.body.appendChild(g);
+
+    const dx = to.x - from.x, dy = to.y - from.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const lift = Math.min(140, Math.max(24, dist * 0.4));
+    const mid = { x: from.x + dx * 0.5, y: Math.min(from.y, to.y) - lift };
+    const frames = [
+      { transform: 'translate(' + from.x + 'px,' + from.y + 'px) scale(.6)', opacity: .2 },
+      { transform: 'translate(' + mid.x + 'px,' + mid.y + 'px) scale(1.25)', opacity: 1, offset: .5 },
+      { transform: 'translate(' + to.x + 'px,' + to.y + 'px) scale(.7)', opacity: 1 }
+    ];
+    let anim = null;
+    if (typeof g.animate === 'function') {
+      anim = g.animate(frames, { duration: ms, delay: delay || 0, easing: 'cubic-bezier(.34,.02,.52,1)', fill: 'both' });
+    }
+    const end = (ms + (delay || 0)) + 40;
+    setTimeout(function () {
+      if (anim) { try { anim.cancel(); } catch (e) {} }
+      g.remove();
+    }, end);
+    return g;
   }
 
   async function playMove(move, opts) {
@@ -1650,14 +1956,14 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     const view = Kalah.clone(S);
 
     pitEls[move].classList.add('pickup');
-    playSound('drop', 0.85);
+    playSound('pickup');
     view.pits[move] = 0;
     paintPit(move, 0, false);
     let from = centerOf(pitEls[move]);
     await sleep(150);
     pitEls[move].classList.remove('pickup');
 
-    // is this the player whose turn it is (used for the pebble colour)
+    // is this the player whose turn it is (used for the gem colour)
     const owner = Kalah.ownerOf(move);
 
     for (let k = 0; k < plan.steps.length; k++) {
@@ -1666,9 +1972,9 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       const p = isStore ? (slot === Kalah.STORE_SLOT[0] ? 0 : 1) : Kalah.pitOfSlot(slot);
       const target = isStore ? el.storeBox[p].querySelector('.pocket') : pitEls[p];
       const to = centerOf(target);
-      const colors = isStore ? STORE_PALETTE[k % STORE_PALETTE.length] : seedColors(owner, p, view.pits[p] + 1);
+      const color = isStore ? STORE_GEMS[k % STORE_GEMS.length] : seedColors(owner, p, view.pits[p] + 1);
 
-      throwPebble(from, to, colors, stepMs * 0.9);
+      throwPebble(from, to, color, stepMs * 0.92);
       await sleep(stepMs);
 
       if (isStore) {
@@ -1677,20 +1983,32 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       } else {
         view.pits[p] += 1;
         paintPit(p, view.pits[p], true);
+        landPit(p);
       }
-      playSound('drop', 0.94 + Math.random() * 0.22);
+      playSound('drop', 0.95 + Math.random() * 0.2);
       from = to;
     }
     hidePebble();
 
-    // ---- capture: flash both pits, then sweep the seeds into the store
+    // ---- capture: flash both pits while the stones fly into the store
     if (plan.capture) {
+      const who = Kalah.ownerOf(plan.capture.pit);
       const a = pitEls[plan.capture.pit];
       const b = pitEls[plan.capture.opposite];
       a.classList.add('capture-flash');
       b.classList.add('capture-flash');
       playSound('capture');
-      await sleep(330);
+
+      const pocket = el.storeBox[who].querySelector('.pocket');
+      const toC = centerOf(pocket);
+      const spots = [centerOf(a), centerOf(b)];
+      const n = Math.min(7, Math.max(3, plan.capture.count));
+      const gemSize = Math.max(10, Math.min(15, holeW * 0.32));
+      for (let q = 0; q < n; q++) {
+        flyGem(spots[q % 2], toC, STORE_GEMS[(q + who) % STORE_GEMS.length],
+               240 + q * 26, q * 42, gemSize);
+      }
+      await sleep(520);
       a.classList.remove('capture-flash');
       b.classList.remove('capture-flash');
     }
