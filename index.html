@@ -375,7 +375,7 @@ html[data-mode="face"] .row-top .mark{transform:rotate(180deg)}
 .pit .hole{
   position:absolute; inset:0; border-radius:50%;
   display:grid; place-items:center;
-  padding:14%;
+  padding:11%;
   background:
     radial-gradient(closest-side at 50% 56%, #482c10 0%, #56361a 42%, #68431f 66%, #7b542b 84%, #8d6234 96%, #966a36 100%);
   box-shadow:
@@ -846,33 +846,41 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
       <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="gShade" x1=".18" y1="0" x2=".62" y2="1">
-      <stop offset="0%" stop-color="#fff" stop-opacity=".42"/>
+      <stop offset="0%" stop-color="#fff" stop-opacity=".34"/>
       <stop offset="42%" stop-color="#fff" stop-opacity=".02"/>
-      <stop offset="100%" stop-color="#200a00" stop-opacity=".5"/>
+      <stop offset="100%" stop-color="#200a00" stop-opacity=".42"/>
     </linearGradient>
-    <symbol id="gcut" viewBox="0 0 100 100">
+    <radialGradient id="gEdge" cx="46%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#1a0700" stop-opacity="0"/>
+      <stop offset="56%" stop-color="#1a0700" stop-opacity=".04"/>
+      <stop offset="86%" stop-color="#1a0700" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#1a0700" stop-opacity=".46"/>
+    </radialGradient>
+        <symbol id="gcut" viewBox="0 0 100 100">
       <ellipse cx="50" cy="94" rx="37" ry="6" fill="#2a1400" opacity=".26"/>
       <polygon points="96,50 82.5,82.5 50,96 17.5,82.5 4,50 17.5,17.5 50,4 82.5,17.5"
-               fill="currentColor" stroke="#1a0700" stroke-opacity=".38" stroke-width="2.5"/>
-      <g stroke="#fff" stroke-opacity=".13" stroke-width="1.2">
-        <polygon points="29.7,58.4 17.5,82.5 4,50"   fill="#fff" opacity=".20"/>
-        <polygon points="29.7,41.6 4,50 17.5,17.5"   fill="#fff" opacity=".24"/>
-        <polygon points="41.6,29.7 17.5,17.5 50,4"   fill="#fff" opacity=".14"/>
-        <polygon points="58.4,29.7 50,4 82.5,17.5"   fill="#000" opacity=".14"/>
-        <polygon points="70.3,41.6 82.5,17.5 96,50"  fill="#000" opacity=".20"/>
-        <polygon points="70.3,58.4 96,50 82.5,82.5"  fill="#000" opacity=".26"/>
-        <polygon points="58.4,70.3 82.5,82.5 50,96"  fill="#000" opacity=".32"/>
-        <polygon points="41.6,70.3 50,96 17.5,82.5"  fill="#000" opacity=".24"/>
+               fill="currentColor" stroke="#1a0700" stroke-opacity=".34" stroke-width="2.5"/>
+      <g stroke="#fff" stroke-opacity=".10" stroke-width="1.2">
+        <polygon points="29.7,58.4 17.5,82.5 4,50"   fill="#fff" opacity=".15"/>
+        <polygon points="29.7,41.6 4,50 17.5,17.5"   fill="#fff" opacity=".18"/>
+        <polygon points="41.6,29.7 17.5,17.5 50,4"   fill="#fff" opacity=".10"/>
+        <polygon points="58.4,29.7 50,4 82.5,17.5"   fill="#000" opacity=".12"/>
+        <polygon points="70.3,41.6 82.5,17.5 96,50"  fill="#000" opacity=".16"/>
+        <polygon points="70.3,58.4 96,50 82.5,82.5"  fill="#000" opacity=".22"/>
+        <polygon points="58.4,70.3 82.5,82.5 50,96"  fill="#000" opacity=".28"/>
+        <polygon points="41.6,70.3 50,96 17.5,82.5"  fill="#000" opacity=".20"/>
       </g>
       <polygon points="70.3,58.4 58.4,70.3 41.6,70.3 29.7,58.4 29.7,41.6 41.6,29.7 58.4,29.7 70.3,41.6"
-               fill="#fff" opacity=".10"/>
-      <circle cx="50" cy="50" r="26" fill="url(#gGlow)" opacity=".6"/>
+               fill="#fff" opacity=".08"/>
+      <circle cx="50" cy="50" r="26" fill="url(#gGlow)" opacity=".55"/>
       <polygon points="96,50 82.5,82.5 50,96 17.5,82.5 4,50 17.5,17.5 50,4 82.5,17.5"
-               fill="url(#gShade)" opacity=".66"/>
+               fill="url(#gShade)" opacity=".58"/>
+      <polygon points="96,50 82.5,82.5 50,96 17.5,82.5 4,50 17.5,17.5 50,4 82.5,17.5"
+               fill="url(#gEdge)"/>
       <ellipse cx="38" cy="33" rx="13" ry="8" fill="url(#gSpec)" opacity=".95"/>
-      <ellipse cx="62" cy="66" rx="5" ry="3" fill="#fff" opacity=".28"/>
+      <ellipse cx="62" cy="66" rx="5" ry="3" fill="#fff" opacity=".26"/>
       <polygon points="96,50 82.5,82.5 50,96 17.5,82.5 4,50 17.5,17.5 50,4 82.5,17.5"
-               fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="2"/>
+               fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.6"/>
     </symbol>
   </defs>
 </svg>
@@ -1499,8 +1507,8 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     // as many stones fit side by side as the pile needs, so nothing is clipped
     const per = Math.max(1, Math.ceil(Math.sqrt(count)));
     const gap = 1.5;
-    const size = (holeW - (per - 1) * gap) / per * 0.98;
-    return Math.max(5, Math.min(holeW * 0.62, size));
+    const size = (holeW - (per - 1) * gap) / per * 0.93;
+    return Math.max(5, Math.min(holeW * 0.66, size));
   }
 
   function makeSeed(color, size, dropIn, twinkleDelay) {
@@ -1539,7 +1547,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   function measure() {
     if (!pitEls[0]) return;
     const w = pitEls[0].getBoundingClientRect().width;
-    if (w > 0) holeW = w * 0.72;
+    if (w > 0) holeW = w * 0.78;
   }
 
   function paintPit(i, count, popLast) {
