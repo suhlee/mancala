@@ -68,11 +68,11 @@ eq(client.get("/api/room").status_code, 401, "a request without X-User is refuse
 
 # ---------------------------------------------------------------- joining
 print("# joining")
-a = post("/api/room/join", "alice", {"name": "아빠"}, role="owner")
+a = post("/api/room/join", "alice", {"name": "가"}, role="owner")
 eq(a.status_code, 200, "the first player joins")
 ja = a.get_json()
 eq(ja["you"]["seat"], 0, "the first player takes seat 0")
-eq(ja["seats"][0]["name"], "아빠", "their name is kept")
+eq(ja["seats"][0]["name"], "가", "their name is kept")
 eq(ja["partner_here"], False, "the room knows nobody else is here yet")
 eq(ja["waiting"], True, "the first player is waiting for a partner")
 eq(ja["your_turn"], True, "seat 0 starts")
@@ -90,9 +90,9 @@ c = post("/api/room/join", "carol", {"name": "친구"})
 eq(c.status_code, 409, "a third person cannot take a seat")
 eq(c.get_json()["code"], "room_full", "and is told the room is full")
 
-again = post("/api/room/join", "bob", {"name": "승민"}).get_json()
+again = post("/api/room/join", "bob", {"name": "나"}).get_json()
 eq(again["you"]["seat"], 1, "joining again keeps the same seat")
-eq(again["seats"][1]["name"], "승민", "and may rename the seat")
+eq(again["seats"][1]["name"], "나", "and may rename the seat")
 
 # ---------------------------------------------------------------- moving
 print("# moving")

@@ -138,17 +138,17 @@ python3 tools/make_sounds.py --only drop,bonus   # 일부만
 ## 보석 놓는 손맛(템포)
 
 한 알씩 놓는 간격은 `index.html`의 `TEMPO` 한 곳에 모여 있습니다. 보석 소리
-(`drop1~4`)가 0.44초쯤 울리므로, 한 스텝을 그보다 조금 짧게 두면 또각 소리가
-하나씩 또렷하게 들리고 다음 알이 이어집니다.
+(`drop1~4`)가 0.44초쯤 울리므로, 한 스텝을 그보다 조금 길게 두면 또각 소리가
+하나씩 다 울리고 잠깐의 숨이 지난 뒤 다음 알이 떠납니다.
 
 | 값 | 지금 | 하는 일 |
 | --- | --- | --- |
-| `lift` | 320ms | 구멍에서 보석을 움켜쥐고 첫 알을 던지기까지 |
-| `step` | 450ms | 한 알이 떠나고 다음 알이 떠나기까지 |
-| `flight` | 0.86 | 한 스텝 중 날아가는 비율 (450 × 0.86 ≈ 387ms) — 착지가 다음 알보다 먼저 |
-| `settle` | 180ms | 마지막 알이 또각이고 판이 가라앉는 여유 |
-| `aiThink` | 1000ms | 피클 AI가 응수하기 전 한 박자 |
-| `bonusBeat` · `captureBeat` · `endBeat` | 520 · 470 · 520ms | 한 번 더 · 가로채기 · 결과 화면 앞 여유 |
+| `lift` | 380ms | 구멍에서 보석을 움켜쥐고 첫 알을 던지기까지 |
+| `step` | 560ms | 한 알이 떠나고 다음 알이 떠나기까지 |
+| `flight` | 0.84 | 한 스텝 중 날아가는 비율 (560 × 0.84 ≈ 470ms) — 착지가 다음 알보다 먼저 |
+| `settle` | 200ms | 마지막 알이 또각이고 판이 가라앉는 여유 |
+| `aiThink` | 1150ms | 피클 AI가 응수하기 전 한 박자 |
+| `bonusBeat` · `captureBeat` · `endBeat` | 620 · 560 · 620ms | 한 번 더 · 가로채기 · 결과 화면 앞 여유 |
 
 바꾼 뒤 실제로 그 박자로 도는지는 이렇게 재어 봅니다.
 
@@ -169,6 +169,7 @@ python3 tests/test_backend.py       # 원격 대전 API (Flask 테스트 클라�
 python3 tests/test_rules_match.py   # 서버 규칙과 브라우저 규칙이 같은 게임인지 대조
 python3 tests/test_reset.py         # ↺ 처음부터 버튼 (헤드리스 Chromium, Playwright)
 python3 tests/test_gems.py          # 집은 구슬이 그 색 그대로 날아가 쌓이는지 (24개 검사)
+python3 tests/test_gem_count.py     # 구멍 숫자 = 그려진 보석 수 = 보이는 보석 수 (92개 검사)
 python3 tests/test_standalone.py    # 플레이스토어 빌드(www/)가 오프라인 단독으로 도는지
 ```
 

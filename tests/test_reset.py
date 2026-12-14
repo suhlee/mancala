@@ -169,7 +169,7 @@ def main():
         # ---------------------------------------------------- after a real move
         print("# after a stone has been sown")
         page.locator('.pit[data-i="0"]').click()
-        page.wait_for_timeout(2400)
+        page.wait_for_timeout(3600)          # 한 수(집기 380 + 4×560 + 마무리 200)가 다 끝날 때까지
         b = board(page)
         ok(b["pits"] != FRESH, "a tap sows (the board is no longer the opening position)")
         played = b["pits"]

@@ -175,7 +175,7 @@ def main():
           localStorage.clear();
           localStorage.setItem('mancala:opts', JSON.stringify({
             mode: 'face', level: 'easy', hint: true, sound: true, bgm: false,
-            n1: '아빠', n2: '딸', n1touched: true
+            n1: '플레이어 1', n2: '플레이어 2', n1touched: true
           }));
         }""")
         page.reload()
@@ -194,7 +194,7 @@ def main():
             }""")
             if not clicked:
                 break
-            page.wait_for_timeout(2600)
+            page.wait_for_timeout(3600)     # 한 수가 다 놓일 때까지 (집기 380 + 4×560 + 마무리 200)
         page.wait_for_timeout(700)
         capture(page, RAW / "s2-mid.png")
 
@@ -216,7 +216,7 @@ def main():
             }""")
             if not clicked:
                 break
-            page.wait_for_timeout(2800)
+            page.wait_for_timeout(3800)
         page.wait_for_timeout(600)
         capture(page, RAW / "s3-ai.png")
 

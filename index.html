@@ -441,7 +441,7 @@ html[data-mode="face"] .row-top .mark{transform:rotate(180deg)}
 .pit .seeds{
   position:relative; z-index:1;
   display:flex; flex-wrap:wrap; align-content:center; justify-content:center;
-  gap:1.5px; width:100%; height:100%; max-height:100%;
+  gap:var(--sgap, 1.5px); width:100%; height:100%; max-height:100%;
   overflow:hidden;
   transform:translateY(4%);
   pointer-events:none;
@@ -936,7 +936,7 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
     <div class="table" id="table">
       <div class="plate plate-top" id="plateTop">
         <span class="pdot" aria-hidden="true"></span>
-        <span class="pname" id="nameTop">승민</span>
+        <span class="pname" id="nameTop">플레이어 2</span>
         <span class="pnum" id="scoreTop">0</span>
         <span class="pturn" id="turnTop">차례</span>
       </div>
@@ -963,7 +963,7 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
 
       <div class="plate plate-bottom is-turn" id="plateBottom">
         <span class="pdot" aria-hidden="true"></span>
-        <span class="pname" id="nameBottom">아빠</span>
+        <span class="pname" id="nameBottom">플레이어 1</span>
         <span class="pnum" id="scoreBottom">0</span>
         <span class="pturn" id="turnBottom">차례</span>
       </div>
@@ -1073,7 +1073,7 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
   <div class="card">
     <div class="confetti" id="confetti"></div>
     <div class="medal" id="resMedal">🏆</div>
-    <h2 id="resTitle">승민 승리!</h2>
+    <h2 id="resTitle">플레이어 2 승리!</h2>
     <div class="score" id="resScore"><span class="opp">0</span> : <span class="me">0</span></div>
     <p id="resSub">주머니에 씨앗을 더 많이 모았어요.</p>
     <div class="btnrow">
@@ -1355,7 +1355,7 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   const KEY_OPTS = 'mancala:opts';
 
   const DEFAULT_OPTS = { mode: 'face', level: 'easy', hint: true, sound: true, bgm: true,
-                         n1: '아빠', n2: '승민', n1touched: false };
+                         n1: '플레이어 1', n2: '플레이어 2', n1touched: false };
 
   let opts = Object.assign({}, DEFAULT_OPTS);
   let S = null;                 // authoritative position
@@ -1571,12 +1571,62 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     return set[(pitIndex * 3 + k) % set.length];
   }
 
-  function seedSizeFor(count) {
-    // as many stones fit side by side as the pile needs, so nothing is clipped
-    const per = Math.max(1, Math.ceil(Math.sqrt(count)));
-    const gap = 1.5;
-    const size = (holeW - (per - 1) * gap) / per * 0.93;
-    return Math.max(5, Math.min(holeW * 0.66, size));
+  /* The bowl is not a square on screen: the board is tipped back in 3D, so the
+     room a pit really offers is wider than it is tall, and the width the eyes
+     see is not the width CSS lays out into. So a stone is sized against the box
+     it is actually drawn into — that box's own width and height, in layout
+     pixels — and the pile is checked once more after the stones are placed,
+     because only the finished layout knows how many stones ended up on a row.
+     A stone the bowl clips is a stone the player cannot count, and the number
+     on the pit must never promise more than the picture keeps. */
+  const SEED_GAP = 1.5;        // 보통 때 보석 사이의 틈
+  const SEED_GAP_TIGHT = 0.5;  // 구멍이 수북할 때: 틈을 좁혀 한 알이라도 더 앉힌다
+  const SEED_MIN = 3;
+
+  function seedSizeFor(count, w, h, gap) {
+    if (!count) return SEED_MIN;
+    let best = 0;
+    for (let per = 1; per <= count; per++) {
+      const rows = Math.ceil(count / per);
+      const fit = Math.min((w - (per - 1) * gap) / per, (h - (rows - 1) * gap) / rows);
+      if (fit > best) best = fit;
+    }
+    const cap = Math.min(w, h) * 0.66;      // one stone never fills the bowl
+    return Math.max(SEED_MIN, Math.min(cap, best * 0.94));
+  }
+
+  /** 그 구멍이 실제로 내주는 칸 — 3D 로 기운 각도는 빼고 CSS 가 잡은 크기로 잰다. */
+  function seedBox(holder) {
+    const w = holder.clientWidth, h = holder.clientHeight;
+    if (w > 1 && h > 1) return { w: w, h: h };
+    const fallback = Math.max(8, holeW * 0.78);
+    return { w: fallback, h: fallback };
+  }
+
+  /** 놓인 보석이 칸 밖으로 넘쳤는지 — 1이면 딱 맞고, 1보다 크면 잘려 보인다. */
+  function seedOverflow(holder) {
+    const kids = holder.children;
+    if (!kids.length) return 1;
+    let minX = 0, maxX = 0, minY = 0, maxY = 0;
+    for (let k = 0; k < kids.length; k++) {
+      const c = kids[k];
+      minX = Math.min(minX, c.offsetLeft);
+      maxX = Math.max(maxX, c.offsetLeft + c.offsetWidth);
+      minY = Math.min(minY, c.offsetTop);
+      maxY = Math.max(maxY, c.offsetTop + c.offsetHeight);
+    }
+    const needW = maxX - minX, needH = maxY - minY;
+    return Math.max(needW / Math.max(1, holder.clientWidth),
+                    needH / Math.max(1, holder.clientHeight));
+  }
+
+  function fillSeeds(holder, i, list, size, popLast) {
+    const count = list.length;
+    holder.innerHTML = '';
+    for (let k = 0; k < count; k++) {
+      const tw = (count <= 12 && (k * 7 + i * 5) % 6 === 0) ? ((k * 13 + i * 11) % 34) / 10 : -1;
+      holder.appendChild(makeSeed(list[k], size, !!popLast && k === count - 1, tw));
+    }
   }
 
   function makeSeed(color, size, dropIn, twinkleDelay) {
@@ -1630,11 +1680,24 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     const list = gems.pits[i] || [];
     const count = list.length;
     const holder = b.querySelector('.seeds');
-    const size = seedSizeFor(count);
-    holder.innerHTML = '';
-    for (let k = 0; k < count; k++) {
-      const tw = (count <= 12 && (k * 7 + i * 5) % 6 === 0) ? ((k * 13 + i * 11) % 34) / 10 : -1;
-      holder.appendChild(makeSeed(list[k], size, !!popLast && k === count - 1, tw));
+    const box = seedBox(holder);
+    // a bowl that is packed full gives up the gap between stones before it gives
+    // up a stone: a heap of forty reads as a heap, but it must still be forty
+    let gap = SEED_GAP;
+    let size = seedSizeFor(count, box.w, box.h, gap);
+    if (count > 4 && size < 8) {
+      const tight = seedSizeFor(count, box.w, box.h, SEED_GAP_TIGHT);
+      if (tight > size) { gap = SEED_GAP_TIGHT; size = tight; }
+    }
+    holder.style.setProperty('--sgap', gap + 'px');
+    // draw it, then look at what the browser really did: a row that came out one
+    // stone wider than planned (rounding, a hair-thin box) shows up here, and the
+    // pile shrinks until every stone sits inside the bowl within sight.
+    for (let pass = 0; pass < 5; pass++) {
+      fillSeeds(holder, i, list, size, popLast);
+      const over = seedOverflow(holder);
+      if (over <= 1.02) break;
+      size = Math.max(SEED_MIN, size / over * 0.97);
     }
     b.querySelector('.cnt').textContent = String(count);
     b.classList.toggle('empty', count === 0);
@@ -1930,22 +1993,22 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   /* Sowing tempo. Every stone gets its own beat: it rises out of the pit,
      arcs over the board, knocks into the next one, and the chime has room to
      ring before the next stone leaves the hand. The drop chimes run about
-     0.44s, so a step of ~0.45s lands one knock per chime with a little air
+     0.44s, so a step of ~0.56s lands one knock per chime with a clear breath
      between them — the pour reads as separate stones rather than one stream.
      AI turns and the beats after a bonus or a capture use the same scale of
      time, so nothing snaps in early. */
   const TEMPO = {
-    lift: 320,          // stones scooped out of the pit before the first throw
-    step: 450,          // one stone: launch to next launch
-    flight: 0.86,       // of a step (~387ms), so the landing knocks before the next launch
-    captureStep: 80,    // spacing between stones swept into the store
-    captureFlight: 380,
-    captureHold: 230,   // a breath after the last stone has landed in the store
-    settle: 180,        // the last stone knocks, the board comes to rest
-    aiThink: 1000,      // the AI takes a breath before it answers
-    bonusBeat: 520,
-    captureBeat: 470,
-    endBeat: 520
+    lift: 380,          // stones scooped out of the pit before the first throw
+    step: 560,          // one stone: launch to next launch
+    flight: 0.84,       // of a step (~470ms), so the landing knocks well before the next launch
+    captureStep: 95,    // spacing between stones swept into the store
+    captureFlight: 450,
+    captureHold: 260,   // a breath after the last stone has landed in the store
+    settle: 200,        // the last stone knocks, the board comes to rest
+    aiThink: 1150,      // the AI takes a breath before it answers
+    bonusBeat: 620,
+    captureBeat: 560,
+    endBeat: 620
   };
 
   function centerOf(node) {
