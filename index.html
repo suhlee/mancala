@@ -1,0 +1,2015 @@
+<!doctype html>
+<html lang="ko" data-wide data-mode="face" data-seat="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4e8d3">
+<title>만칼라</title>
+<style>
+/* ============================================================
+   만칼라 — a warm wooden Kalah board for the phone
+   Palette: honey walnut board, cotton tablecloth, glass pebbles
+   ============================================================ */
+:root{
+  --linen-1:#faf2e3;
+  --linen-2:#f2e5cf;
+  --linen-3:#ecdcc2;
+
+  --wood-1:#e6bd88;
+  --wood-2:#d3a164;
+  --wood-3:#c48f50;
+  --wood-4:#b07a3d;
+
+  --hole-1:#8b5c2c;
+  --hole-2:#6d4318;
+  --hole-3:#57340f;
+
+  --ink:#3c2712;
+  --ink-soft:#7a5f42;
+  --ink-faint:#9a8163;
+
+  --tag:#fff8ea;
+  --tag-edge:#e7d3b0;
+  --tag-ink:#5a3a17;
+
+  --gold:#e9a53a;
+  --gold-glow:rgba(255,197,86,.85);
+  --teal:#2f9d8b;
+  --teal-glow:rgba(63,190,168,.8);
+
+  --plate:#fffaf0cc;
+  --rule:rgba(120,85,45,.16);
+
+  --gap: clamp(4px, 1.5vw, 9px);
+  --pad: clamp(9px, 2.8vw, 18px);
+  --store-w: clamp(26px, 7.2vw, 48px);
+
+  --shadow-board: 0 20px 34px -16px rgba(68,38,8,.55), 0 4px 0 rgba(96,58,18,.22);
+}
+
+@media (prefers-color-scheme: dark){
+  :root{
+    --linen-1:#2a2018;
+    --linen-2:#211a13;
+    --linen-3:#191310;
+
+    --wood-1:#c79a67;
+    --wood-2:#b3855262;
+    --wood-2:#b38552;
+    --wood-3:#a2733f;
+    --wood-4:#8d6132;
+
+    --hole-1:#71471d;
+    --hole-2:#55330f;
+    --hole-3:#3f2508;
+
+    --ink:#f4e7d3;
+    --ink-soft:#c3a985;
+    --ink-faint:#9c8467;
+
+    --tag:#f6e9d2;
+    --tag-edge:#c9b189;
+    --tag-ink:#40280c;
+
+    --plate:rgba(255,244,225,.07);
+    --rule:rgba(255,232,198,.14);
+
+    --shadow-board: 0 22px 36px -18px rgba(0,0,0,.75), 0 3px 0 rgba(0,0,0,.35);
+  }
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(120% 75% at 50% 8%, rgba(255,255,255,.9), rgba(255,255,255,0) 62%),
+    radial-gradient(140% 100% at 50% 50%, rgba(255,255,255,0) 46%, rgba(120,88,46,.16) 100%),
+    radial-gradient(85% 55% at 88% 108%, rgba(205,160,105,.38), rgba(205,160,105,0) 62%),
+    repeating-linear-gradient(0deg, rgba(140,100,55,.035) 0 1px, rgba(140,100,55,0) 1px 3px),
+    repeating-linear-gradient(90deg, rgba(140,100,55,.035) 0 1px, rgba(140,100,55,0) 1px 3px),
+    linear-gradient(180deg, var(--linen-1) 0%, var(--linen-2) 58%, var(--linen-3) 100%);
+  background-attachment:fixed;
+  overscroll-behavior:none;
+  -webkit-tap-highlight-color:transparent;
+}
+@media (prefers-color-scheme: dark){
+  body{
+    background:
+      radial-gradient(110% 70% at 50% -16%, rgba(255,214,158,.14), rgba(255,214,158,0) 60%),
+      radial-gradient(85% 55% at 12% 108%, rgba(120,70,25,.28), rgba(120,70,25,0) 62%),
+      linear-gradient(180deg, var(--linen-1) 0%, var(--linen-2) 60%, var(--linen-3) 100%);
+  }
+}
+
+.app{
+  min-height:100%;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  max-width:600px;
+  margin:0 auto;
+  padding:
+    calc(6px + env(safe-area-inset-top))
+    max(5px, env(safe-area-inset-right))
+    calc(10px + env(safe-area-inset-bottom))
+    max(5px, env(safe-area-inset-left));
+}
+
+/* ---------------- header ---------------- */
+.bar{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:8px; padding:6px 2px 2px; flex:0 0 auto;
+}
+.brand{display:flex; align-items:center; gap:7px; min-width:0}
+.brand-mark{font-size:22px; line-height:1; filter:drop-shadow(0 1px 1px rgba(80,45,10,.25))}
+.brand-name{
+  font-family:Jua,Pretendard,sans-serif; font-size:25px; letter-spacing:.01em; line-height:1;
+  color:var(--ink);
+}
+.brand-sub{
+  font-size:10px; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--ink-faint); margin-left:2px; align-self:flex-end; padding-bottom:3px;
+}
+.bar-tools{display:flex; align-items:center; gap:6px}
+.tbtn{
+  -webkit-appearance:none; appearance:none; border:1px solid var(--rule);
+  background:var(--plate); color:var(--ink);
+  font-family:Pretendard,sans-serif; font-size:13px; font-weight:600;
+  height:34px; padding:0 10px; border-radius:12px; display:inline-flex; align-items:center; gap:5px;
+  backdrop-filter:blur(8px); transition:transform .12s ease, background .2s, box-shadow .2s;
+}
+.tbtn:active{transform:scale(.95)}
+.tbtn[data-round]{padding:0; width:34px; justify-content:center; font-size:15px}
+.tbtn[aria-pressed="true"]#btnHint{
+  background:linear-gradient(180deg,#ffe6b3,#f6cf8a);
+  border-color:#e0ab55; color:#5a3a10;
+  box-shadow:0 3px 10px -4px rgba(220,150,40,.9);
+}
+@media (prefers-color-scheme: dark){
+  .tbtn[aria-pressed="true"]#btnHint{background:linear-gradient(180deg,#7a5423,#654318); color:#ffe9c4; border-color:#8a6029}
+}
+
+/* ---------------- stage ---------------- */
+.stage{
+  position:relative;
+  flex:1 1 auto; display:flex; flex-direction:column; justify-content:center;
+  align-items:center; gap: clamp(7px, 2vw, 14px); min-height:0;
+  padding-top: clamp(4px, 3vh, 26px);
+}
+.scatter{position:absolute; inset:0; pointer-events:none; z-index:0}
+.scatter i{
+  position:absolute; left:var(--x); top:var(--y);
+  width:var(--s); height:var(--s); border-radius:50%; opacity:.62;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
+    radial-gradient(circle at 68% 76%, rgba(0,0,0,.22), rgba(0,0,0,0) 58%),
+    radial-gradient(circle at 40% 34%, var(--c1), var(--c2) 78%);
+  box-shadow:0 4px 8px -3px rgba(80,45,10,.5);
+  transform:rotate(var(--r, 0deg));
+}
+.table{
+  position:relative; z-index:1;
+  width:100%; display:flex; flex-direction:column; gap: clamp(7px, 2vw, 14px);
+}
+/* 원격 대전 seat 1: the board turns around so each player keeps their own row
+   at the bottom, and the numbers turn back so they stay readable. */
+html[data-seat="1"] .table{transform:rotate(180deg)}
+html[data-seat="1"] .table .plate,
+html[data-seat="1"] .table .pit .cnt,
+html[data-seat="1"] .table .pit .mark,
+html[data-seat="1"] .table .store .tag{transform:rotate(180deg)}
+
+.notice{
+  width:100%; text-align:center; line-height:1.5;
+  padding:9px 13px; border-radius:13px;
+  font-size:12.5px; font-weight:600; color:var(--ink-soft);
+  background:var(--plate); border:1px dashed var(--rule);
+  backdrop-filter:blur(8px);
+}
+.notice[hidden]{display:none}
+
+/* name plates */
+.plate{
+  display:flex; align-items:center; gap:9px;
+  padding:9px 14px; border-radius:16px;
+  background:var(--plate);
+  border:1px solid var(--rule);
+  box-shadow:0 6px 16px -12px rgba(70,40,10,.6);
+  backdrop-filter:blur(10px);
+  transition:box-shadow .3s, border-color .3s, opacity .3s, transform .3s;
+  transform-origin:center center;
+}
+.plate .pdot{
+  width:14px; height:14px; border-radius:50%; flex:0 0 auto;
+  box-shadow:inset 0 -1px 2px rgba(0,0,0,.28), inset 0 1px 2px rgba(255,255,255,.75);
+}
+.plate-top .pdot{background:radial-gradient(circle at 34% 30%, #cdeeff, #3f7fc4 70%, #2b5c93)}
+.plate-bottom .pdot{background:radial-gradient(circle at 34% 30%, #ffe3b0, #e3812f 68%, #b85c17)}
+.plate .pname{
+  font-family:Jua,Pretendard,sans-serif; font-size:19px; line-height:1.1;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:40vw;
+}
+.plate .pnum{
+  margin-left:auto; font-family:Jua,Pretendard,sans-serif; font-size:21px; line-height:1;
+  color:var(--ink); font-variant-numeric:tabular-nums;
+  display:flex; align-items:center; gap:5px;
+}
+.plate .pnum::before{
+  content:""; width:9px; height:9px; border-radius:50%;
+  background:radial-gradient(circle at 34% 30%, #fff, rgba(255,255,255,0) 45%), var(--dotc, #e3812f);
+  box-shadow:0 1px 2px rgba(0,0,0,.3);
+}
+.plate-top .pnum::before{--dotc:#3f7fc4}
+.plate .pturn{
+  font-family:Jua,Pretendard,sans-serif; font-size:12px;
+  padding:3px 9px; border-radius:999px; color:#4a2f0d;
+  background:linear-gradient(180deg,#ffe4a8,#f3c877);
+  border:1px solid #e2ae56;
+  box-shadow:0 2px 8px -3px rgba(220,150,40,.85);
+  opacity:0; transform:scale(.85); transition:opacity .25s, transform .25s;
+  white-space:nowrap;
+}
+.plate.is-turn .pturn{opacity:1; transform:scale(1)}
+.plate.is-turn{
+  border-color:rgba(226,174,86,.85);
+  box-shadow:0 0 0 2px rgba(246,199,120,.38), 0 10px 22px -14px rgba(200,140,40,.9);
+}
+.plate.is-idle{opacity:.72}
+html[data-mode="face"] .plate-top{transform:rotate(180deg)}
+
+/* ---------------- board ---------------- */
+.board{
+  position:relative;
+  display:flex; gap:var(--gap);
+  padding:var(--pad);
+  border-radius:clamp(18px,5vw,30px);
+  background:
+    radial-gradient(125% 72% at 18% -14%, rgba(255,247,228,.5), rgba(255,247,228,0) 58%),
+    radial-gradient(90% 60% at 82% 118%, rgba(120,72,22,.22), rgba(120,72,22,0) 60%),
+    repeating-linear-gradient(93.5deg, rgba(80,45,10,.11) 0 1px, rgba(80,45,10,0) 1px 4.5px),
+    repeating-linear-gradient(88deg, rgba(118,70,22,.085) 0 7px, rgba(118,70,22,0) 7px 17px),
+    repeating-linear-gradient(90.5deg, rgba(60,32,6,.05) 0 2px, rgba(60,32,6,0) 2px 11px),
+    repeating-linear-gradient(91deg, rgba(255,238,206,.07) 0 2px, rgba(255,238,206,0) 2px 13px),
+    linear-gradient(168deg, var(--wood-1) 0%, var(--wood-2) 30%, var(--wood-3) 64%, var(--wood-4) 100%);
+  padding: calc(var(--pad) * 1.7) var(--pad) calc(var(--pad) * 1.5);
+  box-shadow:var(--shadow-board);
+  isolation:isolate;
+  touch-action:manipulation;
+}
+.board::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:2;
+  box-shadow:
+    inset 0 2px 0 rgba(255,242,218,.55),
+    inset 0 -9px 18px rgba(72,40,8,.30),
+    inset 0 0 0 1px rgba(92,54,16,.30);
+}
+.board::after{ /* a warm lamp reflection on the wood */
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:1;
+  background:linear-gradient(118deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 34%, rgba(255,255,255,0) 66%, rgba(255,255,255,.08) 100%);
+}
+
+.pitzone{
+  flex:1 1 auto; min-width:0;
+  display:flex; flex-direction:column; gap:var(--gap);
+  position:relative; z-index:3;
+}
+.row{
+  display:grid; grid-template-columns:repeat(6,1fr); gap:var(--gap);
+}
+/* 마주보기: the ring itself never turns — only the numbers on the far side
+   are turned so the person sitting opposite can read them. */
+html[data-mode="face"] .row-top .cnt,
+html[data-mode="face"] .row-top .mark{transform:rotate(180deg)}
+
+/* pits */
+.pit{
+  position:relative; aspect-ratio:1/1; width:100%;
+  -webkit-appearance:none; appearance:none; border:0; padding:0; margin:0;
+  background:none; color:inherit; font:inherit; cursor:pointer;
+  border-radius:50%;
+  transition:transform .16s cubic-bezier(.3,1.3,.5,1);
+  touch-action:manipulation;
+}
+.pit .hole{
+  position:absolute; inset:0; border-radius:50%;
+  display:grid; place-items:center;
+  padding:15%;
+  background:
+    radial-gradient(circle at 50% 30%, var(--hole-1) 0%, var(--hole-2) 58%, var(--hole-3) 100%);
+  box-shadow:
+    inset 0 6px 10px rgba(28,14,0,.62),
+    inset 0 -3px 5px rgba(255,220,170,.16),
+    0 1px 0 rgba(255,240,210,.42),
+    0 2px 4px rgba(70,40,10,.18);
+  transition:box-shadow .25s, transform .16s;
+}
+.pit.can:active{transform:scale(.955)}
+.pit .seeds{
+  display:flex; flex-wrap:wrap; align-content:center; justify-content:center;
+  gap:1.5px; width:100%; height:100%; overflow:hidden;
+}
+.pit .cnt{
+  position:absolute; right:-3px; bottom:-4px;
+  min-width:16px; height:16px; padding:0 .28em;
+  border-radius:9px;
+  background:linear-gradient(180deg,var(--tag),var(--tag-edge));
+  color:var(--tag-ink);
+  font-family:Jua,Pretendard,sans-serif; font-size:11.5px; line-height:16px; text-align:center;
+  font-variant-numeric:tabular-nums;
+  box-shadow:0 1px 2px rgba(60,30,0,.4), inset 0 1px 0 #fff;
+  z-index:4;
+}
+.pit.empty .cnt{opacity:.55}
+
+/* pebbles */
+.seed{
+  display:block; flex:0 0 auto;
+  width:var(--seed,10px); height:var(--seed,10px);
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
+    radial-gradient(circle at 68% 76%, rgba(0,0,0,.28), rgba(0,0,0,0) 58%),
+    radial-gradient(circle at 40% 34%, var(--c1), var(--c2) 78%);
+  box-shadow:inset 0 -1px 1.5px rgba(0,0,0,.25), 0 1px 1.5px rgba(40,20,0,.35);
+}
+.seed.drop-in{animation:seeddrop .3s cubic-bezier(.2,1.5,.45,1) both}
+@keyframes seeddrop{
+  0%{transform:translateY(-120%) scale(.45); opacity:0}
+  55%{transform:translateY(8%) scale(1.12); opacity:1}
+  100%{transform:translateY(0) scale(1)}
+}
+.pit.pickup .hole{box-shadow:inset 0 6px 10px rgba(28,14,0,.62), 0 0 0 3px rgba(255,214,150,.45), 0 0 16px rgba(255,190,90,.5)}
+
+/* hint glow (도움말) */
+.pit.hint-bonus .hole{
+  box-shadow:
+    inset 0 6px 10px rgba(28,14,0,.5),
+    0 0 0 2.5px rgba(255,209,120,.95),
+    0 0 16px 2px var(--gold-glow);
+  animation:hintPulse 1.9s ease-in-out infinite;
+}
+.pit.hint-capture .hole{
+  box-shadow:
+    inset 0 6px 10px rgba(28,14,0,.5),
+    0 0 0 2.5px rgba(120,232,212,.95),
+    0 0 16px 2px var(--teal-glow);
+  animation:hintPulse 1.9s ease-in-out infinite .35s;
+}
+@keyframes hintPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+.pit .mark{
+  position:absolute; top:-5px; left:-3px; font-size:12px; line-height:1;
+  opacity:0; transform:scale(.4); transition:opacity .2s, transform .2s;
+  pointer-events:none; z-index:5;
+  filter:drop-shadow(0 1px 1px rgba(60,30,0,.5));
+}
+.pit.hint-bonus .mark{content:""; opacity:1; transform:scale(1)}
+.pit.hint-bonus .mark::after{content:"✨"}
+.pit.hint-capture .mark{opacity:1; transform:scale(1)}
+.pit.hint-capture .mark::after{content:"💎"}
+.pit.hint-bonus.hint-capture .mark{opacity:0}
+
+/* capture flash */
+.pit.capture-flash .hole{animation:capFlash .55s ease-out}
+@keyframes capFlash{
+  0%{box-shadow:inset 0 6px 10px rgba(28,14,0,.5), 0 0 0 3px rgba(150,245,225,.95), 0 0 26px 8px var(--teal-glow)}
+  100%{box-shadow:inset 0 6px 10px rgba(28,14,0,.5), 0 0 0 0 rgba(150,245,225,0), 0 0 0 0 rgba(150,245,225,0)}
+}
+
+/* stores */
+.store{
+  flex:0 0 var(--store-w);
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  position:relative; z-index:3;
+}
+.store .pocket{
+  flex:1 1 auto; width:100%; min-height:0;
+  border-radius:999px;
+  display:flex; flex-wrap:wrap; align-content:flex-end; justify-content:center;
+  gap:2px; padding:7% 8%;
+  overflow:hidden;
+  background:radial-gradient(circle at 50% 22%, var(--hole-1) 0%, var(--hole-2) 56%, var(--hole-3) 100%);
+  box-shadow:
+    inset 0 7px 12px rgba(28,14,0,.66),
+    inset 0 -4px 6px rgba(255,220,170,.14),
+    0 1px 0 rgba(255,240,210,.4),
+    2px 3px 6px rgba(70,40,10,.2);
+}
+.store .tag{
+  flex:0 0 auto;
+  font-family:Jua,Pretendard,sans-serif; font-size:clamp(15px,4.4vw,21px); line-height:1;
+  padding:3px 8px; border-radius:9px; min-width:calc(100% - 2px); text-align:center;
+  background:linear-gradient(180deg,var(--tag),var(--tag-edge));
+  color:var(--tag-ink);
+  box-shadow:0 1px 2px rgba(60,30,0,.4), inset 0 1px 0 #fff;
+  font-variant-numeric:tabular-nums;
+  transition:transform .2s;
+}
+.store.bump .tag{animation:tagBump .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tagBump{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+.store .slabel{
+  position:absolute; top:-2px; left:50%; transform:translateX(-50%);
+  font-size:9px; letter-spacing:.14em; color:rgba(255,240,215,.72);
+  text-transform:uppercase; font-weight:700; pointer-events:none;
+}
+html[data-mode="face"] .store[data-p="1"] .tag{transform:rotate(180deg)}
+html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
+
+/* the traveling pebble + floating score */
+#pebble{
+  position:fixed; left:0; top:0; z-index:70; pointer-events:none;
+  width:var(--ps,11px); height:var(--ps,11px); margin:calc(var(--ps,11px) / -2) 0 0 calc(var(--ps,11px) / -2);
+  border-radius:50%; opacity:0;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,0) 42%),
+    radial-gradient(circle at 68% 76%, rgba(0,0,0,.25), rgba(0,0,0,0) 58%),
+    radial-gradient(circle at 40% 34%, var(--c1,#ffd27a), var(--c2,#e3812f) 78%);
+  box-shadow:0 2px 5px rgba(50,25,0,.45);
+  will-change:transform;
+}
+#pebble.on{opacity:1}
+.floatplus{
+  position:fixed; z-index:80; pointer-events:none;
+  font-family:Jua,Pretendard,sans-serif; font-size:20px; color:#fff6dd;
+  text-shadow:0 2px 6px rgba(60,30,0,.75), 0 0 14px rgba(80,230,200,.9);
+  animation:floatUp .95s ease-out forwards;
+  transform:translate(-50%,-50%);
+}
+@keyframes floatUp{
+  0%{opacity:0; transform:translate(-50%,-30%) scale(.7)}
+  22%{opacity:1; transform:translate(-50%,-60%) scale(1.12)}
+  100%{opacity:0; transform:translate(-50%,-190%) scale(1)}
+}
+
+/* ---------------- footer ---------------- */
+.footer{display:flex; align-items:center; gap:8px; justify-content:center; flex:0 0 auto; padding-top:2px}
+.modechip{
+  -webkit-appearance:none; appearance:none;
+  display:inline-flex; align-items:center; gap:6px;
+  height:34px; padding:0 14px; border-radius:999px;
+  border:1px solid var(--rule);
+  background:var(--plate); color:var(--ink);
+  font-family:Pretendard,sans-serif; font-size:12.5px; font-weight:700; letter-spacing:.01em;
+  backdrop-filter:blur(8px);
+  box-shadow:0 6px 16px -12px rgba(70,40,10,.7);
+  transition:transform .12s;
+}
+.modechip:active{transform:scale(.96)}
+.modechip .chev{font-size:10px; opacity:.55}
+
+/* ---------------- toast ---------------- */
+.toast{
+  position:fixed; left:50%; bottom:calc(86px + env(safe-area-inset-bottom));
+  transform:translate(-50%, 10px); z-index:90;
+  padding:9px 16px; border-radius:999px;
+  background:linear-gradient(180deg, rgba(52,34,16,.94), rgba(38,24,10,.94));
+  color:#fff3dc;
+  font-family:Jua,Pretendard,sans-serif; font-size:14.5px; letter-spacing:.01em;
+  box-shadow:0 14px 26px -14px rgba(30,15,0,.9), inset 0 0 0 1px rgba(255,226,180,.18);
+  opacity:0; pointer-events:none; transition:opacity .22s, transform .28s cubic-bezier(.2,1.3,.4,1);
+  max-width:min(92vw, 460px); text-align:center; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis;
+}
+.toast.show{opacity:1; transform:translate(-50%, 0)}
+
+/* ---------------- sheets ---------------- */
+.scrim{
+  position:fixed; inset:0; z-index:100; background:rgba(28,16,4,.45);
+  opacity:0; pointer-events:none; transition:opacity .25s;
+  backdrop-filter:blur(2px);
+}
+.scrim.show{opacity:1; pointer-events:auto}
+.sheet{
+  position:fixed; left:0; right:0; bottom:0; z-index:101;
+  max-height:88vh; overflow:auto; -webkit-overflow-scrolling:touch;
+  padding:8px 16px calc(18px + env(safe-area-inset-bottom));
+  border-radius:24px 24px 0 0;
+  background:linear-gradient(180deg,#fffaf0,#f7ecd9);
+  color:#3c2712;
+  box-shadow:0 -18px 40px -18px rgba(40,20,0,.6);
+  transform:translateY(102%); transition:transform .32s cubic-bezier(.2,.9,.2,1);
+  max-width:600px; margin:0 auto;
+}
+@media (prefers-color-scheme: dark){
+  .sheet{background:linear-gradient(180deg,#2c2118,#241a12); color:#f4e7d3; box-shadow:0 -18px 40px -10px rgba(0,0,0,.7)}
+}
+.sheet.show{transform:translateY(0)}
+.sheet .grab{width:38px; height:4px; border-radius:2px; background:rgba(120,85,45,.3); margin:6px auto 10px}
+.sheet h2{font-family:Jua,Pretendard,sans-serif; font-size:20px; margin:2px 0 12px; font-weight:400}
+.sheet h3{font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:#a07c4f; margin:18px 0 8px; font-weight:800}
+@media (prefers-color-scheme: dark){ .sheet h3{color:#a98a5f} }
+.sheet .row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid rgba(120,85,45,.12)}
+.sheet .row:last-child{border-bottom:0}
+.sheet .row span{font-size:14.5px; font-weight:600}
+.seg{
+  display:grid; gap:5px; grid-auto-flow:column; grid-auto-columns:1fr;
+  padding:4px; border-radius:14px; background:rgba(120,85,45,.1);
+}
+.seg button{
+  -webkit-appearance:none; appearance:none; border:0; cursor:pointer;
+  padding:9px 4px; border-radius:10px; background:transparent; color:inherit;
+  font-family:Pretendard,sans-serif; font-size:12.5px; font-weight:700; line-height:1.25;
+  transition:background .2s, box-shadow .2s, transform .12s;
+}
+.seg button:active{transform:scale(.97)}
+.seg button[aria-pressed="true"]{
+  background:#fff; color:#4a2f0d;
+  box-shadow:0 1px 2px rgba(80,50,15,.18), 0 4px 10px -6px rgba(80,50,15,.5);
+}
+
+/* mode chooser cards */
+.modes{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.modecard{
+  -webkit-appearance:none; appearance:none; cursor:pointer; text-align:left;
+  display:flex; flex-direction:column; gap:4px;
+  padding:11px 12px; border-radius:14px;
+  border:1px solid rgba(120,85,45,.18);
+  background:#fffdf8; color:#3c2712; font-family:inherit;
+  transition:transform .12s, border-color .2s, box-shadow .2s, background .2s;
+}
+.modecard:active{transform:scale(.975)}
+.modecard .mt{
+  font-family:Jua,Pretendard,sans-serif; font-size:14.5px; line-height:1.2;
+  display:block; white-space:nowrap;
+}
+.modecard .ms{font-size:11px; line-height:1.35; color:#8a6a44; display:block}
+.modecard[aria-pressed="true"]{
+  border-color:#dfa64a;
+  background:linear-gradient(180deg,#fff8e9,#fdefd4);
+  box-shadow:0 0 0 2px rgba(240,180,83,.35), 0 8px 16px -12px rgba(200,140,40,.9);
+}
+.modecard[aria-pressed="true"] .ms{color:#a0703a}
+.modecard:disabled{opacity:.5; cursor:default}
+@media (prefers-color-scheme: dark){
+  .modecard{background:#3a2b1e; border-color:rgba(255,230,190,.16); color:#f4e7d3}
+  .modecard .ms{color:#c3a985}
+  .modecard[aria-pressed="true"]{background:linear-gradient(180deg,#584022,#46331b); border-color:#c79a52}
+}
+.mnote{
+  margin:8px 0 0; font-size:11.5px; line-height:1.5; color:#8a6a44;
+  background:rgba(120,85,45,.07); padding:9px 11px; border-radius:11px;
+}
+.mnote b{color:#a4652a}
+@media (prefers-color-scheme: dark){ .mnote{color:#c3a985; background:rgba(255,235,200,.06)} .mnote b{color:#f0bb6e} }
+@media (prefers-color-scheme: dark){
+  .seg button[aria-pressed="true"]{background:#f6e9d2; color:#3a2410}
+}
+.sheet input[type=text]{
+  -webkit-appearance:none; appearance:none;
+  border:1px solid rgba(120,85,45,.25); background:#fffdf8; color:#3c2712;
+  border-radius:11px; padding:9px 11px; width:150px; font-family:inherit; font-size:14px;
+  text-align:right;
+}
+@media (prefers-color-scheme: dark){
+  .sheet input[type=text]{background:#3a2b1e; border-color:rgba(255,230,190,.2); color:#f4e7d3}
+}
+.switch{
+  -webkit-appearance:none; appearance:none; border:0; cursor:pointer;
+  width:48px; height:28px; border-radius:14px; background:rgba(120,85,45,.28);
+  position:relative; transition:background .2s; flex:0 0 auto;
+}
+.switch::after{
+  content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%;
+  background:#fff; box-shadow:0 1px 3px rgba(60,35,5,.35); transition:transform .22s cubic-bezier(.2,1.2,.4,1);
+}
+.switch[aria-checked="true"]{background:linear-gradient(180deg,#f0b453,#dc9a35)}
+.switch[aria-checked="true"]::after{transform:translateX(20px)}
+.btn{
+  -webkit-appearance:none; appearance:none; border:0; cursor:pointer; width:100%;
+  padding:13px; border-radius:14px; font-family:Jua,Pretendard,sans-serif; font-size:16px;
+  background:linear-gradient(180deg,#f4c169,#e0a13c); color:#3f2708;
+  box-shadow:0 8px 18px -10px rgba(200,140,40,.95), inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .12s;
+}
+.btn:active{transform:scale(.985)}
+.btn.ghost{
+  background:transparent; color:inherit; box-shadow:none;
+  border:1px solid rgba(120,85,45,.25); font-family:Pretendard,sans-serif; font-weight:700; font-size:14px;
+}
+.sheet .btnrow{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+.confirm{padding:10px 0 0; font-size:13.5px; color:#8a6a44}
+@media (prefers-color-scheme: dark){ .confirm{color:#c3a985} }
+.rules{font-size:14px; line-height:1.72}
+.rules ol{padding-left:20px; margin:0}
+.rules li{margin-bottom:8px}
+.rules b{color:#a4652a}
+@media (prefers-color-scheme: dark){ .rules b{color:#f0bb6e} }
+.rules .legend{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; font-size:12.5px}
+.rules .legend i{font-style:normal; padding:4px 9px; border-radius:999px; background:rgba(120,85,45,.1)}
+
+/* ---------------- result overlay ---------------- */
+.overlay{
+  position:fixed; inset:0; z-index:110; display:grid; place-items:center;
+  padding:20px; background:rgba(30,18,6,.5); backdrop-filter:blur(3px);
+  opacity:0; pointer-events:none; transition:opacity .3s;
+}
+.overlay.show{opacity:1; pointer-events:auto}
+.card{
+  position:relative; width:100%; max-width:330px; overflow:hidden;
+  padding:26px 22px 20px; border-radius:26px; text-align:center;
+  background:
+    radial-gradient(120% 70% at 50% -10%, #fff7e6, #f7e8cd 62%, #f0dcb9);
+  color:#3c2712;
+  box-shadow:0 30px 60px -24px rgba(30,15,0,.8), inset 0 1px 0 #fff;
+  transform:translateY(14px) scale(.97); transition:transform .35s cubic-bezier(.2,1.2,.3,1);
+}
+@media (prefers-color-scheme: dark){
+  .card{background:radial-gradient(120% 70% at 50% -10%, #4a3521, #38281a 60%, #2c1f14); color:#f6e9d2; box-shadow:0 30px 60px -20px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,235,200,.18)}
+}
+.overlay.show .card{transform:translateY(0) scale(1)}
+.card .medal{font-size:44px; line-height:1; margin-bottom:6px}
+.card h2{font-family:Jua,Pretendard,sans-serif; font-size:23px; margin:0 0 6px; font-weight:400}
+.card .score{
+  font-family:Jua,Pretendard,sans-serif; font-size:30px; letter-spacing:.02em; margin:8px 0 4px;
+  font-variant-numeric:tabular-nums;
+}
+.card .score .me{color:#c4762a}
+.card .score .opp{color:#3f7fc4}
+@media (prefers-color-scheme: dark){ .card .score .me{color:#f0b463} .card .score .opp{color:#7fb2e8} }
+.card p{margin:2px 0 16px; font-size:13.5px; color:#7a5f42}
+@media (prefers-color-scheme: dark){ .card p{color:#c3a985} }
+.card .btnrow{display:grid; grid-template-columns:1fr; gap:8px}
+.confetti{position:absolute; inset:0; overflow:hidden; pointer-events:none}
+.confetti i{
+  position:absolute; top:-12px; width:8px; height:8px; border-radius:50%;
+  background:var(--c,#e3812f); opacity:.9;
+  animation:fall var(--d,2.4s) linear var(--delay,0s) infinite;
+}
+@keyframes fall{
+  0%{transform:translateY(-14px) rotate(0deg); opacity:0}
+  10%{opacity:.95}
+  100%{transform:translateY(340px) rotate(240deg); opacity:0}
+}
+
+/* wide screens: let the board breathe */
+@media (min-width:620px){
+  :root{ --gap: 11px; --pad: 16px; --store-w: 58px; }
+  .brand-name{font-size:29px}
+  .stage{gap:16px}
+}
+@media (max-height:560px){
+  .brand-name{font-size:21px}
+  .plate{padding:6px 10px}
+  .footer{padding-top:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🪵</span>
+      <span class="brand-name">만칼라</span>
+    </div>
+    <div class="bar-tools">
+      <button class="tbtn" id="btnHint" type="button" aria-pressed="true" title="도움말 반짝임">✨<span>도움말</span></button>
+      <button class="tbtn" id="btnSound" type="button" data-round aria-pressed="true" title="소리 켜기/끄기" aria-label="소리">🔊</button>
+      <button class="tbtn" id="btnMenu" type="button" data-round title="설정" aria-label="설정">⚙️</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="table" id="table">
+      <div class="plate plate-top" id="plateTop">
+        <span class="pdot" aria-hidden="true"></span>
+        <span class="pname" id="nameTop">승민</span>
+        <span class="pnum" id="scoreTop">0</span>
+        <span class="pturn" id="turnTop">차례</span>
+      </div>
+
+      <div class="board" id="board">
+        <div class="store" data-p="1" id="storeTop">
+          <div class="pocket"><div class="seeds" id="storeSeeds1"></div></div>
+          <div class="tag" id="storeCount1">0</div>
+        </div>
+        <div class="pitzone">
+          <div class="row row-top" id="rowTop"></div>
+          <div class="row row-bottom" id="rowBottom"></div>
+        </div>
+        <div class="store" data-p="0" id="storeBottom">
+          <div class="pocket"><div class="seeds" id="storeSeeds0"></div></div>
+          <div class="tag" id="storeCount0">0</div>
+        </div>
+      </div>
+
+      <div class="plate plate-bottom is-turn" id="plateBottom">
+        <span class="pdot" aria-hidden="true"></span>
+        <span class="pname" id="nameBottom">아빠</span>
+        <span class="pnum" id="scoreBottom">0</span>
+        <span class="pturn" id="turnBottom">차례</span>
+      </div>
+    </div>
+
+    <div class="notice" id="notice" hidden></div>
+  </main>
+
+  <div class="footer">
+    <button class="modechip" id="btnMode" type="button">
+      <span id="modeLabel">2인 · 마주보기</span><span class="chev" aria-hidden="true">▾</span>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="pebble" aria-hidden="true"></div>
+
+<!-- ---------------- settings sheet ---------------- -->
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheetSettings" role="dialog" aria-modal="true" aria-label="설정" hidden>
+  <div class="grab"></div>
+  <h2>설정</h2>
+
+  <h3>게임 방식</h3>
+  <div class="modes" id="segMode">
+    <button class="modecard" type="button" data-mode="face" aria-pressed="true">
+      <span class="mt">🪵 2인 · 마주보기</span>
+      <span class="ms">폰을 사이에 두고 마주 앉아서</span>
+    </button>
+    <button class="modecard" type="button" data-mode="same" aria-pressed="false">
+      <span class="mt">👀 2인 · 같은 방향</span>
+      <span class="ms">나란히 앉아 한 화면으로</span>
+    </button>
+    <button class="modecard" type="button" data-mode="ai" aria-pressed="false">
+      <span class="mt">🥒 1인 · 피클 AI</span>
+      <span class="ms">쉬움은 7세에게 딱</span>
+    </button>
+    <button class="modecard" type="button" data-mode="remote" aria-pressed="false" id="cardRemote">
+      <span class="mt">🌐 원격 대전</span>
+      <span class="ms">각자 폰에서 함께</span>
+    </button>
+  </div>
+  <p class="mnote" id="remoteNote" hidden>⋯ → 공유 → <b>함께 쓰기</b>로 상대를 초대한 뒤 사용하세요.</p>
+
+  <div id="aiRow" hidden>
+    <h3>피클 AI 실력</h3>
+    <div class="seg" id="segLevel">
+      <button type="button" data-level="easy" aria-pressed="true">쉬움<br><small>7세 추천</small></button>
+      <button type="button" data-level="normal" aria-pressed="false">보통<br><small>진짜 실력</small></button>
+    </div>
+  </div>
+
+  <h3>이름</h3>
+  <div class="row"><span id="lblName0">아래쪽 (나)</span><input type="text" id="inName0" maxlength="10" autocomplete="off" enterkeyhint="done"></div>
+  <div class="row" id="rowName1"><span>위쪽</span><input type="text" id="inName1" maxlength="10" autocomplete="off" enterkeyhint="done"></div>
+
+  <h3>소리</h3>
+  <div class="row"><span>효과음</span><button class="switch" id="swSound" type="button" role="switch" aria-checked="true"></button></div>
+  <div class="row"><span>배경 음악 (칼림바)</span><button class="switch" id="swBgm" type="button" role="switch" aria-checked="true"></button></div>
+  <div class="row" style="border-bottom:0"><span>반짝이는 칸 보기</span><button class="switch" id="swHint" type="button" role="switch" aria-checked="true"></button></div>
+
+  <div style="margin-top:18px">
+    <button class="btn ghost" id="btnRules" type="button">📖 만칼라 규칙 보기</button>
+  </div>
+
+  <div style="margin-top:12px">
+    <button class="btn" id="btnNew" type="button">새 게임 시작</button>
+    <div class="confirm" id="confirmNew" hidden>
+      <p style="margin:10px 0 8px">지금 판을 접고 처음부터 시작할까요?</p>
+      <div class="btnrow">
+        <button class="btn" id="btnNewYes" type="button">시작할래요</button>
+        <button class="btn ghost" id="btnNewNo" type="button">그만두기</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:12px">
+    <button class="btn ghost" id="btnCloseSettings" type="button">닫기</button>
+  </div>
+</section>
+
+<!-- ---------------- rules sheet ---------------- -->
+<section class="sheet" id="sheetRules" role="dialog" aria-modal="true" aria-label="규칙" hidden>
+  <div class="grab"></div>
+  <h2>🪵 만칼라 하는 법</h2>
+  <div class="rules">
+    <ol>
+      <li><b>내 차례</b>에 내 쪽 구멍 하나를 콕 누르면, 그 구멍의 씨앗을 전부 손에 쥐어요.</li>
+      <li>시계 반대 방향으로 <b>한 구멍에 하나씩</b> 떨어뜨려요. 내 주머니에는 넣고, 상대 주머니는 건너뛰어요.</li>
+      <li>마지막 씨앗이 <b>내 주머니</b>에 들어가면 <b>한 번 더!</b></li>
+      <li>마지막 씨앗이 <b>내 빈 구멍</b>에 들어가고 맞은편 구멍에 씨앗이 있으면, 둘 다 내 주머니로 <b>가로채기!</b></li>
+      <li>한쪽 구멍이 <b>모두 비면</b> 끝나요. 남은 씨앗은 그 사람 주머니로 가고, 주머니에 씨앗이 많은 사람이 이겨요.</li>
+    </ol>
+    <div class="legend">
+      <i>✨ 한 번 더 되는 칸</i>
+      <i>💎 가로채기 되는 칸</i>
+    </div>
+    <p style="font-size:12.5px; color:#8a6a44; margin-top:14px">반짝이는 표시는 <b>설정 → 반짝이는 칸 보기</b>에서 끌 수 있어요. 처음에는 켜 두고 익숙해지면 꺼 보세요.</p>
+  </div>
+  <div style="margin-top:16px"><button class="btn ghost" id="btnCloseRules" type="button">알겠어요</button></div>
+</section>
+
+<!-- ---------------- result ---------------- -->
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="confetti" id="confetti"></div>
+    <div class="medal" id="resMedal">🏆</div>
+    <h2 id="resTitle">승민 승리!</h2>
+    <div class="score" id="resScore"><span class="opp">0</span> : <span class="me">0</span></div>
+    <p id="resSub">주머니에 씨앗을 더 많이 모았어요.</p>
+    <div class="btnrow">
+      <button class="btn" id="btnAgain" type="button">한 번 더</button>
+      <button class="btn ghost" id="btnResultClose" type="button">판 보기</button>
+    </div>
+  </div>
+</div>
+
+<audio id="auDrop" src="sounds/drop.mp3" preload="auto"></audio>
+<audio id="auBonus" src="sounds/bonus.mp3" preload="auto"></audio>
+<audio id="auCapture" src="sounds/capture.mp3" preload="auto"></audio>
+<audio id="auWin" src="sounds/win.mp3" preload="auto"></audio>
+<audio id="auBgm" src="sounds/bgm.mp3" preload="auto" loop></audio>
+
+<script>
+/* == KALAH_ENGINE_START == */
+/**
+ * Kalah / Mancala (6 x 2) rules engine.
+ *
+ * Pure data in, pure data out: nothing here touches the DOM, so the same code
+ * runs in the page, in tests and in any other JS host.
+ *
+ * Board layout — pit index i (0..11) and slot j (0..13) around the ring:
+ *
+ *        j:  12  11  10   9   8   7          <- top row, sowed right to left
+ *            [11][10] [9] [8] [7] [6]  store1 (j=13, top-left / their own store)
+ *   store0   [ 5][ 4] [3] [2] [1] [0]        <- bottom row, sowed left to right
+ *   (j=6, right end)
+ *
+ * Pit i belongs to player 0 for i<=5 and to player 1 for i>=6, and the pit
+ * opposite pit i is always (11 - i).
+ */
+const Kalah = (function () {
+  'use strict';
+
+  const PITS_PER_SIDE = 6;
+  const PIT_COUNT = 12;
+  const SLOT_COUNT = PIT_COUNT + 2;      // 12 pits + 2 stores
+  const STORE_SLOT = [6, 13];            // slot index of each player's store
+  const SEEDS_PER_PIT = 4;               // 48 seeds in total
+
+  /** slot index on the ring for pit i */
+  function slotOfPit(i) { return i < PITS_PER_SIDE ? i : i + 1; }
+  /** pit index for a pit slot (never call with a store slot) */
+  function pitOfSlot(j) { return j < PITS_PER_SIDE ? j : j - 1; }
+  /** which player owns pit i */
+  function ownerOf(i) { return i < PITS_PER_SIDE ? 0 : 1; }
+  /** the pit facing pit i */
+  function opposite(i) { return PIT_COUNT - 1 - i; }
+
+  function create(opts) {
+    const seeds = (opts && opts.seedsPerPit) || SEEDS_PER_PIT;
+    const pits = [];
+    for (let i = 0; i < PIT_COUNT; i++) pits.push(seeds);
+    return { pits: pits, stores: [0, 0], turn: 0, over: false, winner: null, plies: 0 };
+  }
+
+  function clone(state) {
+    return {
+      pits: state.pits.slice(),
+      stores: [state.stores[0], state.stores[1]],
+      turn: state.turn,
+      over: state.over,
+      winner: state.winner,
+      plies: state.plies
+    };
+  }
+
+  /** seeds still sitting in a player's six pits */
+  function sideTotal(state, p) {
+    const base = p * PITS_PER_SIDE;
+    let n = 0;
+    for (let k = 0; k < PITS_PER_SIDE; k++) n += state.pits[base + k];
+    return n;
+  }
+
+  /** every pit the player to move may pick up */
+  function legalMoves(state) {
+    const moves = [];
+    if (state.over) return moves;
+    const base = state.turn * PITS_PER_SIDE;
+    for (let k = 0; k < PITS_PER_SIDE; k++) {
+      if (state.pits[base + k] > 0) moves.push(base + k);
+    }
+    return moves;
+  }
+
+  /**
+   * Play `move` and report everything the UI needs to animate it.
+   * @returns {{
+   *   state: object,          // the position after the move
+   *   steps: number[],        // slot visited by each seed, in order
+   *   bonus: boolean,         // last seed landed in the mover's store
+   *   capture: null|{pit:number, opposite:number, count:number},
+   *   over: boolean,
+   *   winner: 0|1|'tie'|null
+   * }}
+   */
+  function step(state, move) {
+    const s = clone(state);
+    const p = s.turn;
+    const opp = 1 - p;
+    const ownStore = STORE_SLOT[p];
+    const oppStore = STORE_SLOT[opp];
+
+    if (ownerOf(move) !== p) throw new Error('pit ' + move + ' is not player ' + p + "'s");
+    if (s.pits[move] <= 0) throw new Error('pit ' + move + ' is empty');
+
+    let seeds = s.pits[move];
+    s.pits[move] = 0;
+
+    let j = slotOfPit(move);
+    const steps = [];
+    for (let n = 0; n < seeds; n++) {
+      j = (j + 1) % SLOT_COUNT;
+      if (j === oppStore) j = (j + 1) % SLOT_COUNT;   // skip the opponent's store
+      if (j === ownStore) s.stores[p] += 1;
+      else s.pits[pitOfSlot(j)] += 1;
+      steps.push(j);
+    }
+
+    const last = steps[steps.length - 1];
+    let bonus = false;
+    let capture = null;
+
+    if (last === ownStore) {
+      bonus = true;                                   // 한 번 더
+    } else {
+      const lp = pitOfSlot(last);
+      if (ownerOf(lp) === p && s.pits[lp] === 1) {    // landed in an empty pit of your own
+        const op = opposite(lp);
+        if (s.pits[op] > 0) {
+          const count = 1 + s.pits[op];
+          s.stores[p] += count;
+          s.pits[lp] = 0;
+          s.pits[op] = 0;
+          capture = { pit: lp, opposite: op, count: count };
+        }
+      }
+    }
+
+    if (!bonus) s.turn = opp;
+    s.plies += 1;
+
+    const empty0 = sideTotal(s, 0) === 0;
+    const empty1 = sideTotal(s, 1) === 0;
+    if (empty0 || empty1) {
+      if (empty0 && !empty1) sweep(s, 1);
+      else if (empty1 && !empty0) sweep(s, 0);
+      s.over = true;
+      s.winner = s.stores[0] > s.stores[1] ? 0 : s.stores[1] > s.stores[0] ? 1 : 'tie';
+    }
+
+    return { state: s, steps: steps, bonus: bonus, capture: capture, over: s.over, winner: s.winner };
+  }
+
+  /** move whatever is left on player p's side into their store */
+  function sweep(s, p) {
+    const base = p * PITS_PER_SIDE;
+    for (let k = 0; k < PITS_PER_SIDE; k++) {
+      s.stores[p] += s.pits[base + k];
+      s.pits[base + k] = 0;
+    }
+  }
+
+  function apply(state, move) { return step(state, move).state; }
+
+  function totals(state) {
+    return {
+      stores: [state.stores[0], state.stores[1]],
+      pits: [sideTotal(state, 0), sideTotal(state, 1)],
+      remaining: sideTotal(state, 0) + sideTotal(state, 1)
+    };
+  }
+
+  // ------------------------------------------------------------ AI
+  const WIN = 1000;
+
+  function evaluate(s, me) {
+    return (s.stores[me] - s.stores[1 - me]) * 10;
+  }
+
+  function minimax(s, depth, alpha, beta, me) {
+    if (s.over) {
+      const diff = s.stores[me] - s.stores[1 - me];
+      if (s.winner === me) return WIN + diff;
+      if (s.winner === 'tie') return 1;
+      return -WIN + diff;
+    }
+    if (depth <= 0) return evaluate(s, me);
+
+    const moves = legalMoves(s);
+    const maxing = s.turn === me;
+    let best = maxing ? -Infinity : Infinity;
+
+    for (let k = 0; k < moves.length; k++) {
+      const v = minimax(step(s, moves[k]).state, depth - 1, alpha, beta, me);
+      if (maxing) {
+        if (v > best) best = v;
+        if (best > alpha) alpha = best;
+      } else {
+        if (v < best) best = v;
+        if (best < beta) beta = best;
+      }
+      if (beta <= alpha) break;   // this branch cannot change the answer
+    }
+    return best;
+  }
+
+  function bestMove(state, me, depth) {
+    const moves = legalMoves(state);
+    let best = -Infinity;
+    let chosen = moves[0];
+    for (let k = 0; k < moves.length; k++) {
+      const r = step(state, moves[k]);
+      const v = minimax(r.state, depth - 1, -Infinity, Infinity, me);
+      if (v > best) { best = v; chosen = moves[k]; }
+    }
+    return chosen;
+  }
+
+  /**
+   * Pick a move for the player to move.
+   * 'easy'  — mostly a random pit (a wobbly opponent for a 7 year old),
+   * 'normal'— alpha-beta minimax, five plies deep.
+   */
+  function aiMove(state, level) {
+    const moves = legalMoves(state);
+    if (!moves.length) return -1;
+    if (level === 'easy') {
+      if (Math.random() < 0.7) return moves[(Math.random() * moves.length) | 0];
+      return bestMove(state, state.turn, 2);
+    }
+    return bestMove(state, state.turn, 5);
+  }
+
+  return {
+    PITS_PER_SIDE: PITS_PER_SIDE,
+    PIT_COUNT: PIT_COUNT,
+    SLOT_COUNT: SLOT_COUNT,
+    STORE_SLOT: STORE_SLOT,
+    SEEDS_PER_PIT: SEEDS_PER_PIT,
+    slotOfPit: slotOfPit,
+    pitOfSlot: pitOfSlot,
+    ownerOf: ownerOf,
+    opposite: opposite,
+    create: create,
+    clone: clone,
+    sideTotal: sideTotal,
+    legalMoves: legalMoves,
+    step: step,
+    apply: apply,
+    totals: totals,
+    evaluate: evaluate,
+    aiMove: aiMove
+  };
+})();
+
+if (typeof module === 'object' && module.exports) module.exports = Kalah;
+if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
+/* == KALAH_ENGINE_END == */
+
+/* ============================================================
+   Page — drawing the board, animating the sowing, sound, settings
+   ============================================================ */
+(function () {
+  'use strict';
+
+  const $ = function (sel, root) { return (root || document).querySelector(sel); };
+  const html = document.documentElement;
+
+  const PIT_LABEL = ['아래 1', '아래 2', '아래 3', '아래 4', '아래 5', '아래 6',
+                     '위 1', '위 2', '위 3', '위 4', '위 5', '위 6'];
+
+  // warm pebbles for the bottom player, cool ones for the top player
+  const PALETTE = [
+    [['#ffd98a', '#e3812f'], ['#ffb0a0', '#d9483f'], ['#ffc6d8', '#d5527c'], ['#ffeeb0', '#dd9f22']],
+    [['#b3efe2', '#2f9d8b'], ['#c4e2ff', '#3f7fc4'], ['#d0f2bd', '#5aa54a'], ['#e0d0ff', '#7a5fc0']]
+  ];
+  const STORE_PALETTE = [['#ffd98a', '#e3812f'], ['#b3efe2', '#2f9d8b'], ['#ffc6d8', '#d5527c'], ['#c4e2ff', '#3f7fc4']];
+
+  const KEY_GAME = 'mancala:game';
+  const KEY_OPTS = 'mancala:opts';
+
+  const DEFAULT_OPTS = { mode: 'face', level: 'easy', hint: true, sound: true, bgm: true,
+                         n1: '아빠', n2: '승민', n1touched: false };
+
+  let opts = Object.assign({}, DEFAULT_OPTS);
+  let S = null;                 // authoritative position
+  let busy = false;             // an animation is running
+  let aiTimer = 0;
+  let toastTimer = 0;
+  let pitEls = [];              // pitEls[i] -> <button>
+  let holeW = 30;               // measured inner width of a pit, for pebble sizing
+  const remote = { seat: null, seq: -1, room: null, pollTimer: 0 };
+
+  const el = {
+    board: $('#board'),
+    rowTop: $('#rowTop'),
+    rowBottom: $('#rowBottom'),
+    storeSeeds: [$('#storeSeeds0'), $('#storeSeeds1')],
+    storeCount: [$('#storeCount0'), $('#storeCount1')],
+    storeBox: [$('#storeBottom'), $('#storeTop')],
+    plateTop: $('#plateTop'),
+    plateBottom: $('#plateBottom'),
+    nameTop: $('#nameTop'),
+    nameBottom: $('#nameBottom'),
+    scoreTop: $('#scoreTop'),
+    scoreBottom: $('#scoreBottom'),
+    turnTop: $('#turnTop'),
+    turnBottom: $('#turnBottom'),
+    modeLabel: $('#modeLabel'),
+    toast: $('#toast'),
+    pebble: $('#pebble')
+  };
+
+  /* ---------------------------------------------------------- storage */
+  function loadOpts() {
+    try {
+      const raw = localStorage.getItem(KEY_OPTS);
+      if (!raw) return;
+      const o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return;
+      if (o.mode === 'face' || o.mode === 'same' || o.mode === 'ai') opts.mode = o.mode;
+      if (o.level === 'easy' || o.level === 'normal') opts.level = o.level;
+      if (typeof o.hint === 'boolean') opts.hint = o.hint;
+      if (typeof o.sound === 'boolean') opts.sound = o.sound;
+      if (typeof o.bgm === 'boolean') opts.bgm = o.bgm;
+      if (typeof o.n1 === 'string' && o.n1.trim()) opts.n1 = o.n1.slice(0, 10);
+      if (typeof o.n2 === 'string' && o.n2.trim()) opts.n2 = o.n2.slice(0, 10);
+      if (typeof o.n1touched === 'boolean') opts.n1touched = o.n1touched;
+    } catch (e) { /* first run, or storage is off */ }
+  }
+
+  function saveOpts() {
+    try { localStorage.setItem(KEY_OPTS, JSON.stringify(opts)); } catch (e) {}
+  }
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(KEY_GAME);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (!d || !Array.isArray(d.pits) || d.pits.length !== Kalah.PIT_COUNT) return null;
+      if (!Array.isArray(d.stores) || d.stores.length !== 2) return null;
+      const pits = d.pits.map(function (n) { return Math.max(0, n | 0); });
+      const stores = [Math.max(0, d.stores[0] | 0), Math.max(0, d.stores[1] | 0)];
+      const total = pits.reduce(function (a, b) { return a + b; }, 0) + stores[0] + stores[1];
+      if (total !== Kalah.PIT_COUNT * Kalah.SEEDS_PER_PIT) return null;   // not a real board
+      return {
+        pits: pits,
+        stores: stores,
+        turn: d.turn ? 1 : 0,
+        over: !!d.over,
+        winner: d.winner === 0 || d.winner === 1 ? d.winner : (d.winner === 'tie' ? 'tie' : null),
+        plies: d.plies | 0
+      };
+    } catch (e) { return null; }
+  }
+
+  function saveGame() {
+    try {
+      localStorage.setItem(KEY_GAME, JSON.stringify({
+        v: 1, pits: S.pits, stores: S.stores, turn: S.turn,
+        over: S.over, winner: S.winner, plies: S.plies
+      }));
+    } catch (e) {}
+  }
+
+  /* ---------------------------------------------------------- sound */
+  const sfx = {
+    drop: [new Audio('sounds/drop.mp3'), new Audio('sounds/drop.mp3'), new Audio('sounds/drop.mp3')],
+    bonus: new Audio('sounds/bonus.mp3'),
+    capture: new Audio('sounds/capture.mp3'),
+    win: new Audio('sounds/win.mp3'),
+    bgm: new Audio('sounds/bgm.mp3')
+  };
+  sfx.bgm.loop = true;
+  sfx.bgm.volume = 0.3;
+  let dropTurn = 0;
+  let audioReady = false;
+
+  function startBgm() {
+    if (!opts.bgm) return;
+    try {
+      sfx.bgm.muted = false;
+      sfx.bgm.volume = 0.3;
+      const p = sfx.bgm.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+
+  function stopBgm() {
+    try { sfx.bgm.pause(); } catch (e) {}
+  }
+
+  function primeAudio() {
+    if (audioReady) return;
+    audioReady = true;
+    const oneShots = [].concat(sfx.drop, [sfx.bonus, sfx.capture, sfx.win]);
+    oneShots.forEach(function (a) {
+      try {
+        a.muted = true;
+        const p = a.play();
+        if (p && p.then) {
+          p.then(function () { a.pause(); a.currentTime = 0; a.muted = false; })
+           .catch(function () { a.muted = false; });
+        }
+      } catch (e) {}
+    });
+    // the background music needs the same gesture before iOS lets it start
+    startBgm();
+  }
+
+  function toggleBgm() {
+    opts.bgm = !opts.bgm;
+    saveOpts();
+    syncSettingsUI();
+    if (opts.bgm) startBgm(); else stopBgm();
+    toast(opts.bgm ? '칼림바 음악을 켰어요 🎵' : '배경 음악을 껐어요');
+  }
+
+  function playSound(name, rate) {
+    if (!opts.sound) return;
+    try {
+      let a = sfx[name];
+      if (Array.isArray(a)) { a = a[dropTurn++ % a.length]; }
+      a.currentTime = 0;
+      a.volume = 0.85;
+      if (rate && a.playbackRate !== undefined) a.playbackRate = rate;
+      const p = a.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+
+  /* ---------------------------------------------------------- helpers */
+  function sleep(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+  function isRemote() { return opts.mode === 'remote'; }
+  function mySeat() { return (isRemote() && remote.seat === 1) ? 1 : 0; }
+
+  function playerName(p) {
+    if (isRemote()) {
+      const seats = (remote.room && remote.room.seats) || [];
+      for (let k = 0; k < seats.length; k++) if (seats[k].seat === p) return seats[k].name;
+      return p === mySeat() ? (opts.n1 || '나') : '상대';
+    }
+    if (opts.mode === 'ai') return p === 0 ? (opts.n1 || '나') : '피클 AI 🥒';
+    return p === 0 ? (opts.n1 || '아래') : (opts.n2 || '위');
+  }
+
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 1900);
+  }
+
+  function seedColors(owner, pitIndex, k) {
+    const set = PALETTE[owner] || PALETTE[0];
+    return set[(pitIndex * 3 + k) % set.length];
+  }
+
+  function seedSizeFor(count) {
+    const f = count <= 4 ? 0.335 : count <= 6 ? 0.295 : count <= 9 ? 0.245 : count <= 14 ? 0.20 : 0.16;
+    return Math.max(5.5, holeW * f);
+  }
+
+  function makeSeed(c1, c2, size, dropIn) {
+    const s = document.createElement('i');
+    s.className = 'seed' + (dropIn ? ' drop-in' : '');
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.setProperty('--c1', c1);
+    s.style.setProperty('--c2', c2);
+    return s;
+  }
+
+  /* ---------------------------------------------------------- board build */
+  function buildPits() {
+    const frag = [[], []];
+    for (let i = 0; i < Kalah.PIT_COUNT; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pit';
+      b.dataset.i = String(i);
+      b.innerHTML = '<span class="hole"><span class="seeds"></span></span><span class="cnt">0</span><span class="mark" aria-hidden="true"></span>';
+      b.addEventListener('click', function () { onPit(i); });
+      pitEls[i] = b;
+      // bottom row reads left to right (0..5); top row is mirrored so that the ring is continuous
+      if (i < 6) frag[1].push(b);
+      else frag[0].unshift(b);
+    }
+    frag[1].forEach(function (b) { el.rowBottom.appendChild(b); });
+    frag[0].forEach(function (b) { el.rowTop.appendChild(b); });
+  }
+
+  function measure() {
+    if (!pitEls[0]) return;
+    const w = pitEls[0].getBoundingClientRect().width;
+    if (w > 0) holeW = w * 0.72;
+  }
+
+  function paintPit(i, count, popLast) {
+    const b = pitEls[i];
+    if (!b) return;
+    const holder = b.querySelector('.seeds');
+    const size = seedSizeFor(count);
+    holder.innerHTML = '';
+    for (let k = 0; k < count; k++) {
+      const c = seedColors(Kalah.ownerOf(i), i, k);
+      holder.appendChild(makeSeed(c[0], c[1], size, !!popLast && k === count - 1));
+    }
+    b.querySelector('.cnt').textContent = String(count);
+    b.classList.toggle('empty', count === 0);
+    b.setAttribute('aria-label', PIT_LABEL[i] + ' 칸, 씨앗 ' + count + '개');
+  }
+
+  function paintStore(p, count, bump) {
+    const holder = el.storeSeeds[p];
+    const box = el.storeBox[p];
+    const shown = Math.min(count, 26);
+    const size = Math.max(4, Math.min(9, holeW * 0.2));
+    holder.innerHTML = '';
+    for (let k = 0; k < shown; k++) {
+      const c = STORE_PALETTE[(k + p * 2) % STORE_PALETTE.length];
+      holder.appendChild(makeSeed(c[0], c[1], size, false));
+    }
+    el.storeCount[p].textContent = String(count);
+    if (bump) {
+      box.classList.remove('bump');
+      void box.offsetWidth;
+      box.classList.add('bump');
+    }
+  }
+
+  function renderBoard(state) {
+    for (let i = 0; i < Kalah.PIT_COUNT; i++) paintPit(i, state.pits[i], false);
+    paintStore(0, state.stores[0], false);
+    paintStore(1, state.stores[1], false);
+  }
+
+  function renderPlates() {
+    el.nameBottom.textContent = playerName(0);
+    el.nameTop.textContent = playerName(1);
+    el.scoreBottom.textContent = String(S.stores[0]);
+    el.scoreTop.textContent = String(S.stores[1]);
+
+    const myTurn = S.turn === 0 && !S.over;
+    const theirTurn = S.turn === 1 && !S.over;
+    el.plateBottom.classList.toggle('is-turn', myTurn);
+    el.plateTop.classList.toggle('is-turn', theirTurn);
+    el.plateBottom.classList.toggle('is-idle', !myTurn && !S.over);
+    el.plateTop.classList.toggle('is-idle', !theirTurn && !S.over);
+
+    // in AI mode the bottom seat is always the human
+    el.turnBottom.textContent = '차례';
+    el.turnTop.textContent = '차례';
+  }
+
+  function renderChip() {
+    let label;
+    if (isRemote()) {
+      const seats = (remote.room && remote.room.seats) || [];
+      const partner = seats.some(function (s) { return s.seat !== remote.seat; });
+      if (!remote.room || !partner) label = '🌐 상대를 기다리는 중';
+      else if (S.over) label = '판이 끝났어요 · 새 게임';
+      else label = '🌐 원격 대전 · ' + (S.turn === remote.seat ? '내 차례' : '상대 차례');
+    } else if (opts.mode === 'ai') {
+      label = '피클 AI · ' + (opts.level === 'easy' ? '쉬움' : '보통');
+    } else if (opts.mode === 'face') {
+      label = '2인 · 마주보기';
+    } else {
+      label = '2인 · 같은 방향';
+    }
+    if (S.over && !isRemote()) label = '판이 끝났어요 · 새 게임';
+    el.modeLabel.textContent = label;
+  }
+
+  function renderAll() {
+    renderBoard(S);
+    renderPlates();
+    renderChip();
+    applyModeClass();
+    updateHints();
+    updateNotice();
+  }
+
+  function applyModeClass() {
+    html.dataset.mode = opts.mode === 'face' ? 'face' : 'other';
+    html.dataset.seat = (isRemote() && remote.seat === 1) ? '1' : '0';
+  }
+
+  /* ---------------------------------------------------------- remote room */
+  async function api(path, body) {
+    const res = await fetch('api/' + path, {
+      method: body ? 'POST' : 'GET',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store'
+    });
+    return await res.json();
+  }
+
+  function setNotice(text) {
+    const box = $('#notice');
+    if (!text) { box.hidden = true; box.textContent = ''; return; }
+    if (box.textContent !== text) box.textContent = text;
+    box.hidden = false;
+  }
+
+  function updateNotice() {
+    if (!isRemote()) { setNotice(''); return; }
+    if (!remote.room) { setNotice('원격 대전에 연결하는 중…'); return; }
+    if (S && S.over) { setNotice(''); return; }
+    const seats = remote.room.seats || [];
+    const me = remote.seat;
+    const mine = seats.some(function (s) { return s.seat === me; });
+    const partner = seats.some(function (s) { return s.seat !== me; });
+    if (!mine) { setNotice('자리를 잡는 중…'); return; }
+    if (!partner) { setNotice('상대를 기다리는 중… ⋯ → 공유 → 함께 쓰기로 초대하세요.'); return; }
+    if (S && S.turn !== me) { setNotice('상대가 두는 중…'); return; }
+    setNotice('');
+  }
+
+  function setState(st, showEnd) {
+    if (!st || !Array.isArray(st.pits)) return;
+    const wasOver = !!(S && S.over);
+    S = {
+      pits: st.pits.slice(), stores: [st.stores[0], st.stores[1]],
+      turn: st.turn ? 1 : 0, over: !!st.over,
+      winner: st.winner, plies: st.plies | 0
+    };
+    renderAll();
+    if (showEnd && S.over && !wasOver) showResult();
+  }
+
+  function applyRoom(r, force) {
+    if (!r || !r.ok) return;
+    const prevSeq = remote.seq;
+    remote.room = r;
+    if (r.you) remote.seat = r.you.seat;
+
+    if (force || prevSeq < 0) {
+      remote.seq = r.event_seq;
+      setState(r.state, false);
+      applyModeClass();
+      updateNotice();
+      return;
+    }
+
+    if (r.event_seq > prevSeq) {
+      remote.seq = r.event_seq;
+      const lm = r.last_move;
+      const canAnimate = !busy && lm && r.last_event === 'move' && S && !S.over && r.state &&
+        r.state.plies === S.plies + 1 && lm.seat === S.turn &&
+        S.pits[lm.pit] > 0 && Kalah.ownerOf(lm.pit) === lm.seat;
+      if (canAnimate) {
+        playMove(lm.pit, { serverState: r.state, remote: true, fromPoll: true });
+      } else {
+        setState(r.state, true);
+        if (r.last_event === 'new') toast('상대가 새 판을 시작했어요 🪵');
+      }
+    }
+    applyModeClass();
+    updateNotice();
+  }
+
+  function startPolling() { pollSoon(800); }
+
+  function pollSoon(ms) {
+    clearTimeout(remote.pollTimer);
+    if (!isRemote()) return;
+    remote.pollTimer = setTimeout(pollRoom, ms);
+  }
+
+  async function pollRoom() {
+    if (!isRemote()) return;
+    if (document.visibilityState === 'visible' && !busy) {
+      let r = null;
+      try { r = await api('room'); } catch (e) { r = null; }
+      if (r && r.ok) applyRoom(r);
+    }
+    pollSoon(2500);
+  }
+
+  function stopPolling() {
+    clearTimeout(remote.pollTimer);
+    remote.pollTimer = 0;
+  }
+
+  async function remoteJoin() {
+    setNotice('원격 대전에 연결하는 중…');
+    let r = null;
+    try { r = await api('room/join', { name: opts.n1touched ? opts.n1 : '' }); } catch (e) { r = null; }
+    if (!r || !r.ok) {
+      toast(r ? (r.message || '원격 대전을 열 수 없어요')
+              : '원격 대전은 함께 쓰기로 초대한 뒤에 쓸 수 있어요');
+      opts.mode = 'face';
+      saveOpts();
+      syncSettingsUI();
+      newGame(true);
+      return;
+    }
+    remote.room = r;
+    remote.seat = r.you ? r.you.seat : null;
+    remote.seq = r.event_seq;
+    if (!opts.n1touched && r.you && r.you.name) {
+      opts.n1 = r.you.name;
+      saveOpts();
+      syncSettingsUI();
+    }
+    setState(r.state, false);
+    startPolling();
+    toast(r.partner_here ? '원격 대전 시작! 🌐' : '상대를 기다리는 중이에요 🌐');
+  }
+
+  async function remoteNew(silent) {
+    let r = null;
+    try { r = await api('room/new', {}); } catch (e) { r = null; }
+    if (r && r.ok) {
+      remote.room = r;
+      remote.seq = r.event_seq;
+      setState(r.state, false);
+      if (!silent) toast('새 판을 시작했어요 🪵');
+    } else if (r) {
+      toast(r.message || '새 판을 시작할 수 없어요');
+    } else {
+      toast('서버에 닿지 않아요');
+    }
+  }
+
+  /* ---------------------------------------------------------- hints */
+  function clearHints() {
+    for (let i = 0; i < Kalah.PIT_COUNT; i++) {
+      pitEls[i].classList.remove('hint-bonus', 'hint-capture');
+    }
+  }
+
+  function updateHints() {
+    clearHints();
+
+    const humanTurn = !S.over && (isRemote() ? S.turn === mySeat()
+                                            : !(opts.mode === 'ai' && S.turn !== 0));
+    for (let i = 0; i < Kalah.PIT_COUNT; i++) {
+      pitEls[i].classList.toggle('can', humanTurn && Kalah.ownerOf(i) === S.turn && S.pits[i] > 0);
+    }
+
+    if (!opts.hint || busy || !humanTurn) return;
+    const moves = Kalah.legalMoves(S);
+    for (let k = 0; k < moves.length; k++) {
+      const r = Kalah.step(S, moves[k]);
+      if (r.bonus) pitEls[moves[k]].classList.add('hint-bonus');
+      if (r.capture) pitEls[moves[k]].classList.add('hint-capture');
+    }
+  }
+
+  /* ---------------------------------------------------------- animation */
+  function centerOf(node) {
+    const r = node.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  function throwPebble(from, to, colors, ms) {
+    const peb = el.pebble;
+    const size = Math.max(8, Math.min(13, holeW * 0.28));
+    peb.style.setProperty('--ps', size + 'px');
+    peb.style.setProperty('--c1', colors[0]);
+    peb.style.setProperty('--c2', colors[1]);
+    peb.style.transition = 'none';
+    peb.style.transform = 'translate(' + from.x + 'px,' + from.y + 'px)';
+    peb.classList.add('on');
+    void peb.offsetWidth;
+    peb.style.transition = 'transform ' + ms + 'ms cubic-bezier(.35,.05,.6,1)';
+    peb.style.transform = 'translate(' + to.x + 'px,' + to.y + 'px)';
+  }
+
+  function hidePebble() {
+    el.pebble.classList.remove('on');
+    el.pebble.style.transition = 'none';
+  }
+
+  function floatPlus(node, text) {
+    const c = centerOf(node);
+    const span = document.createElement('div');
+    span.className = 'floatplus';
+    span.textContent = text;
+    span.style.left = c.x + 'px';
+    span.style.top = c.y + 'px';
+    document.body.appendChild(span);
+    setTimeout(function () { span.remove(); }, 1000);
+  }
+
+  async function playMove(move, opts) {
+    if (busy) return;
+    const o = opts || {};
+    busy = true;
+    clearHints();
+
+    let serverState = o.serverState || null;
+    if (o.remote && !o.fromPoll) {
+      let r = null;
+      try { r = await api('room/move', { pit: move }); } catch (e) { r = null; }
+      if (!r || !r.ok) {
+        busy = false;
+        if (r) {
+          toast(r.message || '지금은 둘 수 없어요');
+          if (r.state) { remote.room = r; remote.seq = r.event_seq; setState(r.state, false); }
+        } else {
+          toast('연결이 잠깐 끊겼어요. 다시 해볼게요');
+          pollSoon(500);
+        }
+        return;
+      }
+      serverState = r.state;
+      remote.room = r;
+      remote.seq = r.event_seq;
+    }
+
+    let plan;
+    try {
+      plan = Kalah.step(S, move);
+    } catch (err) {
+      busy = false;
+      if (serverState) setState(serverState, true);
+      else { toast('보드를 새로 맞췄어요'); renderAll(); }
+      return;
+    }
+    const stepMs = 118;
+
+    // a working copy we advance seed by seed, so the board fills up as it is sowed
+    const view = Kalah.clone(S);
+
+    pitEls[move].classList.add('pickup');
+    playSound('drop', 0.85);
+    view.pits[move] = 0;
+    paintPit(move, 0, false);
+    let from = centerOf(pitEls[move]);
+    await sleep(150);
+    pitEls[move].classList.remove('pickup');
+
+    // is this the player whose turn it is (used for the pebble colour)
+    const owner = Kalah.ownerOf(move);
+
+    for (let k = 0; k < plan.steps.length; k++) {
+      const slot = plan.steps[k];
+      const isStore = (slot === Kalah.STORE_SLOT[0] || slot === Kalah.STORE_SLOT[1]);
+      const p = isStore ? (slot === Kalah.STORE_SLOT[0] ? 0 : 1) : Kalah.pitOfSlot(slot);
+      const target = isStore ? el.storeBox[p].querySelector('.pocket') : pitEls[p];
+      const to = centerOf(target);
+      const colors = isStore ? STORE_PALETTE[k % STORE_PALETTE.length] : seedColors(owner, p, view.pits[p] + 1);
+
+      throwPebble(from, to, colors, stepMs * 0.9);
+      await sleep(stepMs);
+
+      if (isStore) {
+        view.stores[p] += 1;
+        paintStore(p, view.stores[p], true);
+      } else {
+        view.pits[p] += 1;
+        paintPit(p, view.pits[p], true);
+      }
+      playSound('drop', 0.94 + Math.random() * 0.22);
+      from = to;
+    }
+    hidePebble();
+
+    // ---- capture: flash both pits, then sweep the seeds into the store
+    if (plan.capture) {
+      const a = pitEls[plan.capture.pit];
+      const b = pitEls[plan.capture.opposite];
+      a.classList.add('capture-flash');
+      b.classList.add('capture-flash');
+      playSound('capture');
+      await sleep(330);
+      a.classList.remove('capture-flash');
+      b.classList.remove('capture-flash');
+    }
+
+    S = serverState || plan.state;
+    renderBoard(S);
+    if (plan.capture) {
+      const who = Kalah.ownerOf(plan.capture.pit);
+      paintStore(who, S.stores[who], true);
+      floatPlus(el.storeBox[who], '+' + plan.capture.count);
+    }
+
+    renderPlates();
+    renderChip();
+    if (!isRemote()) saveGame();
+
+    if (plan.bonus) {
+      toast('✨ 한 번 더! 보너스 차례');
+      playSound('bonus');
+      await sleep(240);
+    } else if (plan.capture) {
+      toast('💎 가로채기 성공! +' + plan.capture.count + '개');
+      await sleep(260);
+    }
+
+    busy = false;
+
+    if (S.over) {
+      await sleep(260);
+      showResult();
+      return;
+    }
+    updateHints();
+    if (isRemote()) {
+      updateNotice();
+      pollSoon(1200);
+    } else {
+      scheduleAI();
+    }
+  }
+
+  function onPit(i) {
+    if (busy || S.over) return;
+    if (Kalah.ownerOf(i) !== S.turn) return;
+    if (S.pits[i] <= 0) return;
+    if (isRemote()) {
+      if (S.turn !== mySeat()) return;
+      playMove(i, { remote: true });
+      return;
+    }
+    if (opts.mode === 'ai' && S.turn !== 0) return;
+    playMove(i);
+  }
+
+  function scheduleAI() {
+    clearTimeout(aiTimer);
+    if (opts.mode !== 'ai' || S.over || S.turn !== 1) return;
+    aiTimer = setTimeout(function () {
+      if (busy || S.over || S.turn !== 1) return;
+      const m = Kalah.aiMove(S, opts.level);
+      if (m >= 0) playMove(m);
+    }, 640);
+  }
+
+  /* ---------------------------------------------------------- new game / result */
+  function newGame(silent) {
+    clearTimeout(aiTimer);
+    if (isRemote()) { remoteNew(silent); return; }
+    S = Kalah.create();
+    saveGame();
+    renderAll();
+    if (!silent) toast('새 판을 시작해요 🪵');
+    scheduleAI();
+  }
+
+  function showResult() {
+    const a = S.stores[0];
+    const b = S.stores[1];
+    const myName = playerName(0);
+    const oppName = playerName(1);
+
+    $('#resScore').innerHTML = '<span class="me">' + a + '</span> : <span class="opp">' + b + '</span>';
+
+    let title, sub, medal;
+    if (S.winner === 'tie') {
+      title = '무승부!'; medal = '🤝'; sub = '둘이 똑같이 ' + a + '개씩 모았어요.';
+    } else if (S.winner === 0) {
+      title = myName + ' 승리!'; medal = '🏆'; sub = playerName(1) + '보다 ' + (a - b) + '개 더 모았어요.';
+    } else {
+      title = oppName + ' 승리!'; medal = '🎉'; sub = playerName(0) + '보다 ' + (b - a) + '개 더 모았어요.';
+    }
+    $('#resTitle').textContent = title;
+    $('#resSub').textContent = sub;
+    $('#resMedal').textContent = medal;
+
+    const cf = $('#confetti');
+    cf.innerHTML = '';
+    const cols = ['#e3812f', '#d9483f', '#2f9d8b', '#3f7fc4', '#e9a53a', '#7a5fc0'];
+    for (let k = 0; k < 18; k++) {
+      const i = document.createElement('i');
+      i.style.left = (5 + Math.random() * 90) + '%';
+      i.style.setProperty('--c', cols[k % cols.length]);
+      i.style.setProperty('--d', (1.8 + Math.random() * 1.8).toFixed(2) + 's');
+      i.style.setProperty('--delay', (Math.random() * 1.6).toFixed(2) + 's');
+      i.style.width = i.style.height = (5 + Math.random() * 5) + 'px';
+      cf.appendChild(i);
+    }
+
+    $('#overlay').classList.add('show');
+    playSound('win');
+  }
+
+  /* ---------------------------------------------------------- sheets */
+  let openSheet = null;
+
+  function setSheet(sheet) {
+    ['#sheetSettings', '#sheetRules'].forEach(function (sel) {
+      const node = $(sel);
+      if (node === sheet) { node.hidden = false; requestAnimationFrame(function () { node.classList.add('show'); }); }
+      else if (node.classList.contains('show')) {
+        node.classList.remove('show');
+        setTimeout(function () { node.hidden = true; }, 340);
+      } else { node.hidden = true; }
+    });
+    openSheet = sheet;
+    $('#scrim').classList.toggle('show', !!sheet);
+  }
+
+  function closeSheets() {
+    setSheet(null);
+    $('#confirmNew').hidden = true;
+    // put the names back if they were left blank
+    $('#inName0').value = opts.n1;
+    $('#inName1').value = opts.n2;
+  }
+
+  function syncSettingsUI() {
+    $('#segMode').querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === opts.mode));
+    });
+    $('#segLevel').querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.level === opts.level));
+    });
+    $('#aiRow').hidden = opts.mode !== 'ai';
+    $('#remoteNote').hidden = opts.mode !== 'remote';
+    $('#rowName1').style.display = (opts.mode === 'ai' || opts.mode === 'remote') ? 'none' : '';
+    $('#lblName0').textContent = opts.mode === 'remote' ? '내 이름' : '아래쪽 (나)';
+    $('#inName0').value = opts.n1;
+    $('#inName1').value = opts.n2;
+    $('#btnHint').setAttribute('aria-pressed', String(opts.hint));
+    $('#swHint').setAttribute('aria-checked', String(opts.hint));
+    $('#btnSound').setAttribute('aria-pressed', String(opts.sound));
+    $('#swSound').setAttribute('aria-checked', String(opts.sound));
+    $('#swBgm').setAttribute('aria-checked', String(opts.bgm));
+    $('#btnSound').textContent = (opts.sound || opts.bgm) ? '🔊' : '🔇';
+  }
+
+  function setMode(mode) {
+    if (opts.mode === mode) return;
+    opts.mode = mode;
+    saveOpts();
+    syncSettingsUI();
+    if (mode === 'remote') {
+      remoteJoin();
+      return;
+    }
+    stopPolling();
+    if (remote.room) { remote.room = null; remote.seat = null; remote.seq = -1; }
+    newGame(true);
+    toast(mode === 'ai' ? '피클 AI와 한 판 🥒' : mode === 'face' ? '마주 앉아서 한 판' : '같은 방향으로 한 판');
+  }
+
+  function setLevel(level) {
+    if (opts.level === level) return;
+    opts.level = level;
+    saveOpts();
+    syncSettingsUI();
+    renderChip();
+    toast(level === 'easy' ? '쉬움 — 7세에게 딱 좋아요' : '보통 — 제법 똑똑해요');
+  }
+
+  function toggleHint() {
+    opts.hint = !opts.hint;
+    saveOpts();
+    syncSettingsUI();
+    updateHints();
+    toast(opts.hint ? '반짝이는 칸을 보여줄게요 ✨' : '반짝임을 껐어요');
+  }
+
+  function toggleSound() {
+    opts.sound = !opts.sound;
+    saveOpts();
+    syncSettingsUI();
+    if (opts.sound) playSound('drop');
+  }
+
+  function toggleAllSound() {
+    const wasOn = opts.sound || opts.bgm;
+    opts.sound = !wasOn;
+    opts.bgm = !wasOn;
+    saveOpts();
+    syncSettingsUI();
+    if (opts.bgm) startBgm(); else stopBgm();
+    toast(wasOn ? '모든 소리를 껐어요 🔇' : '소리를 켰어요 🔊');
+  }
+
+  let nameTimer = 0;
+  function pushRemoteName() {
+    if (!isRemote() || !remote.room) return;
+    clearTimeout(nameTimer);
+    nameTimer = setTimeout(async function () {
+      let r = null;
+      try { r = await api('room/join', { name: opts.n1 }); } catch (e) { r = null; }
+      if (r && r.ok) applyRoom(r);
+    }, 700);
+  }
+
+  /* ---------------------------------------------------------- wiring */
+  function bind() {
+    document.addEventListener('pointerdown', primeAudio, { once: true, passive: true });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        stopBgm();
+      } else {
+        if (opts.bgm) startBgm();
+        if (isRemote()) pollSoon(300);
+      }
+    });
+
+    $('#btnHint').addEventListener('click', toggleHint);
+    $('#btnSound').addEventListener('click', toggleAllSound);
+    $('#btnMenu').addEventListener('click', function () { syncSettingsUI(); setSheet($('#sheetSettings')); });
+    $('#btnMode').addEventListener('click', function () { syncSettingsUI(); setSheet($('#sheetSettings')); });
+    $('#btnCloseSettings').addEventListener('click', closeSheets);
+    $('#btnRules').addEventListener('click', function () { setSheet($('#sheetRules')); });
+    $('#btnCloseRules').addEventListener('click', function () { setSheet($('#sheetSettings')); });
+    $('#scrim').addEventListener('click', closeSheets);
+
+    $('#segMode').addEventListener('click', function (ev) {
+      const b = ev.target.closest('button[data-mode]');
+      if (b) setMode(b.dataset.mode);
+    });
+    $('#segLevel').addEventListener('click', function (ev) {
+      const b = ev.target.closest('button[data-level]');
+      if (b) setLevel(b.dataset.level);
+    });
+
+    ['#inName0', '#inName1'].forEach(function (sel, idx) {
+      const input = $(sel);
+      input.addEventListener('input', function () {
+        const v = input.value.slice(0, 10);
+        if (idx === 0) { opts.n1 = v.trim() || DEFAULT_OPTS.n1; if (v.trim()) opts.n1touched = true; }
+        else opts.n2 = v.trim() || DEFAULT_OPTS.n2;
+        saveOpts();
+        renderPlates();
+        if (idx === 0) pushRemoteName();
+      });
+      input.addEventListener('blur', function () {
+        input.value = idx === 0 ? opts.n1 : opts.n2;
+      });
+    });
+
+    $('#swHint').addEventListener('click', toggleHint);
+    $('#swSound').addEventListener('click', toggleSound);
+    $('#swBgm').addEventListener('click', toggleBgm);
+
+    $('#btnNew').addEventListener('click', function () {
+      $('#confirmNew').hidden = false;
+    });
+    $('#btnNewNo').addEventListener('click', function () { $('#confirmNew').hidden = true; });
+    $('#btnNewYes').addEventListener('click', function () {
+      $('#confirmNew').hidden = true;
+      closeSheets();
+      newGame(false);
+    });
+
+    $('#btnAgain').addEventListener('click', function () {
+      $('#overlay').classList.remove('show');
+      newGame(false);
+    });
+    $('#btnResultClose').addEventListener('click', function () {
+      $('#overlay').classList.remove('show');
+      renderChip();
+    });
+
+    el.board.addEventListener('keydown', function (ev) {
+      if (ev.key === 'r' || ev.key === 'R') newGame(false);
+    });
+
+    window.addEventListener('resize', function () {
+      measure();
+      if (S) renderBoard(S);
+    });
+  }
+
+  /* ---------------------------------------------------------- start */
+  function boot() {
+    loadOpts();
+    buildPits();
+    bind();
+    measure();
+    syncSettingsUI();
+
+    const saved = loadGame();
+    S = saved || Kalah.create();
+    renderAll();
+    if (!saved) saveGame();
+
+    if (isRemote()) {
+      // a saved remote game: take the seat again and follow the shared board
+      remoteJoin();
+    } else if (S.over) {
+      toast('지난 판이 끝났어요 · 새 게임을 눌러요');
+    } else {
+      // an AI game that was left mid-turn resumes on its own
+      scheduleAI();
+    }
+    // the pit size depends on layout; repaint once fonts and box sizes settle
+    requestAnimationFrame(function () {
+      measure();
+      renderBoard(S);
+      setTimeout(function () { if (!busy && S) renderBoard(S); }, 220);
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# macOS / Windows
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# the remote room's database (created at runtime under DATA_DIR)
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+data/
+
+# editors
+.vscode/
+.idea/
+*.swp
