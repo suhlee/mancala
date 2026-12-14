@@ -1447,6 +1447,9 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
   function applyRoom(r, force) {
     if (!r || !r.ok) return;
+    // never move the board under a running sowing animation: the next poll
+    // picks the change up as soon as the animation is over
+    if (busy && !force) return;
     const prevSeq = remote.seq;
     remote.room = r;
     if (r.you) remote.seat = r.you.seat;
@@ -1458,6 +1461,10 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
       updateNotice();
       return;
     }
+
+    // a partner joined or renamed: the plates and the chip should say so
+    renderPlates();
+    renderChip();
 
     if (r.event_seq > prevSeq) {
       remote.seq = r.event_seq;
@@ -1486,7 +1493,8 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
   async function pollRoom() {
     if (!isRemote()) return;
-    if (document.visibilityState === 'visible' && !busy) {
+    if (busy) { pollSoon(700); return; }
+    if (document.visibilityState === 'visible') {
       let r = null;
       try { r = await api('room'); } catch (e) { r = null; }
       if (r && r.ok) applyRoom(r);
