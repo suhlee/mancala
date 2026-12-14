@@ -1838,6 +1838,9 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     $('#remoteNote').hidden = opts.mode !== 'remote';
     $('#rowName1').style.display = (opts.mode === 'ai' || opts.mode === 'remote') ? 'none' : '';
     $('#lblName0').textContent = opts.mode === 'remote' ? '내 이름' : '아래쪽 (나)';
+    $('#confirmNew').querySelector('p').textContent = opts.mode === 'remote'
+      ? '두 사람의 판을 접고 처음부터 시작할까요?'
+      : '지금 판을 접고 처음부터 시작할까요?';
     $('#inName0').value = opts.n1;
     $('#inName1').value = opts.n2;
     $('#btnHint').setAttribute('aria-pressed', String(opts.hint));
@@ -1911,6 +1914,9 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
   /* ---------------------------------------------------------- wiring */
   function bind() {
     document.addEventListener('pointerdown', primeAudio, { once: true, passive: true });
+    document.addEventListener('pointerdown', function () {
+      if (opts.bgm && sfx.bgm.paused) startBgm();
+    }, { passive: true });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         stopBgm();
