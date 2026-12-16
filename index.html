@@ -1719,9 +1719,25 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
 
   function toast(msg) {
     el.toast.textContent = msg;
+    placeToast();
     el.toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 1900);
+  }
+
+  /* The message goes into the empty cloth between the far plate and the board,
+     wherever that band happens to fall: under the plate a name, score and 차례
+     sit, and on a short phone a fixed offset would land on them. */
+  function placeToast() {
+    const t = el.toast;
+    if (!t || !el.board) return;
+    const b = el.board.getBoundingClientRect();
+    const plates = [el.plateTop.getBoundingClientRect(), el.plateBottom.getBoundingClientRect()]
+      .filter(function (r) { return r.bottom < b.top - 4; });
+    const edge = plates.length ? Math.max.apply(null, plates.map(function (r) { return r.bottom; })) : 0;
+    const h = t.offsetHeight || 38;
+    const mid = edge + (b.top - edge) / 2 - h / 2;
+    t.style.top = Math.max(edge + 6, Math.round(mid)) + 'px';
   }
 
   function seedColors(owner, pitIndex, k) {
