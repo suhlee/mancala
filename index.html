@@ -581,7 +581,11 @@ html[data-mode="face"] .row-top .mark{transform:rotate(180deg)}
     rgba(6,3,0,.42) 0%, rgba(255,214,160,0) 22%, rgba(255,214,160,0) 78%, rgba(6,3,0,.42) 100%);
   z-index:0;
 }
-.store .pocket .seeds{position:relative; z-index:1}
+.store .pocket .seeds{
+  position:relative; z-index:1;
+  display:flex; flex-wrap:wrap; align-content:flex-end; justify-content:center;
+  gap:var(--sgap, 1.5px); width:100%; height:100%; max-height:100%; overflow:hidden;
+}
 .store .tag{
   flex:0 0 auto;
   font-family:Jua,Pretendard,sans-serif; font-size:clamp(15px,4.4vw,21px); line-height:1;
@@ -686,9 +690,12 @@ html[data-mode="face"] .store[data-p="1"] .slabel{top:auto; bottom:-3px}
 .modechip .chev{font-size:10px; opacity:.55}
 
 /* ---------------- toast ---------------- */
+/* A message lands in the empty cloth under the far plate: the bottom of the
+   screen is where the player's own name, score and 차례 sit, and a toast there
+   covered the very thing it was telling them about. */
 .toast{
-  position:fixed; left:50%; bottom:calc(86px + env(safe-area-inset-bottom));
-  transform:translate(-50%, 10px); z-index:90;
+  position:fixed; left:50%; top:calc(130px + env(safe-area-inset-top, 0px));
+  transform:translate(-50%, -8px); z-index:90;
   padding:9px 16px; border-radius:999px;
   background:linear-gradient(180deg, rgba(52,34,16,.94), rgba(38,24,10,.94));
   color:#fff3dc;
@@ -1823,6 +1830,29 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     if (!pitEls[0]) return;
     const w = pitEls[0].getBoundingClientRect().width;
     if (w > 0) holeW = w * 0.78;
+    fitBoard();
+  }
+
+  /* The board is as tall as its two rows of pits — never taller. The stores are
+     flex columns with `flex:1 1 auto` pockets, so a pile of thirty stones in one
+     of them used to push the slab taller as the game went on: the pits stayed
+     the same size and a stretch of bare wood opened under them. Pinning the
+     height to the pits keeps the slab still from the first stone to the last;
+     the store pockets shrink (overflow hidden) and the tag keeps the count. */
+  function fitBoard() {
+    const b = el.board;
+    const pz = b && b.querySelector('.pitzone');
+    if (!pz) return;
+    const rows = pz.querySelectorAll('.row');
+    if (!rows.length) return;
+    // the two rows of pits, measured un-stretched: a tall store pile stretches
+    // the pits zone with it, so its own height is no measure of the slab
+    const rowGap = parseFloat(getComputedStyle(pz).rowGap) || 0;
+    let inner = rowGap * (rows.length - 1);
+    for (let k = 0; k < rows.length; k++) inner += rows[k].offsetHeight;
+    const cs = getComputedStyle(b);
+    const h = inner + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    if (h > 0) b.style.height = Math.round(h) + 'px';
   }
 
   function paintPit(i, popLast) {
@@ -1861,7 +1891,28 @@ if (typeof globalThis !== 'undefined') globalThis.Kalah = Kalah;
     const list = gems.stores[p] || [];
     const count = list.length;
     const shown = Math.min(count, 26);
-    const size = Math.max(4, Math.min(9, holeW * 0.24));
+    // The pocket has a fixed depth now, so the heap is sized to it: twenty-six
+    // stones get smaller and pack into rows rather than running off the top of
+    // the pocket, and the tag still says exactly how many are in there.
+    let gap = SEED_GAP;
+    let size = Math.max(4, Math.min(9, holeW * 0.24));
+    const pocket = holder.parentElement;
+    if (pocket) {
+      const pcs = getComputedStyle(pocket);
+      const cw = pocket.clientWidth - (parseFloat(pcs.paddingLeft) || 0) - (parseFloat(pcs.paddingRight) || 0);
+      const ch = pocket.clientHeight - (parseFloat(pcs.paddingTop) || 0) - (parseFloat(pcs.paddingBottom) || 0);
+      if (shown && cw > 1 && ch > 1) {
+        const loose = seedSizeFor(shown, cw, ch, SEED_GAP);
+        if (loose >= 3.5) {
+          size = Math.min(size, loose);
+        } else {
+          gap = SEED_GAP_TIGHT;
+          size = Math.min(size, seedSizeFor(shown, cw, ch, gap));
+        }
+        size = Math.max(2.5, size);
+      }
+    }
+    holder.style.setProperty('--sgap', gap + 'px');
     holder.innerHTML = '';
     // the newest stones sit at the top of the pile, so the pile shows its tail
     const first = count - shown;
